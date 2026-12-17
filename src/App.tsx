@@ -1,3 +1,4 @@
+import {Account,useAccountSession} from "./lib/account";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AboutPage } from "./components/AboutPage";
 import { AiAssist } from "./components/AiAssist";
@@ -24,6 +25,7 @@ import { useReveal } from "./lib/useReveal";
 const AnalystPage = lazy(() => import("./analyst/AnalystPage"));
 
 export default function App({ initialPath }: { initialPath?: string } = {}) {
+  const user = useAccountSession();
   const { path, navigate } = useRouter(initialPath);
   const isMobile = useMedia("(max-width: 760px)");
   const [open, setOpen] = useState<Layout | null>(null);
@@ -79,13 +81,13 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
   const known = isHome || isAnalyst || isLayouts || isAi || isAbout || !!detail;
 
   return (
-    <>
+    <Account.Provider value={user ?? null}>
       <Header path={path} navigate={navigate} flash={flash} onSignIn={() => setSignIn(true)} />
 
       {isAnalyst ? (
         <div className="shell analyst-page">
           <Suspense fallback={<p role="status">Loading dashboard…</p>}>
-            {typeof window !== "undefined" && <AnalystPage />}
+            {user !== undefined && <AnalystPage key={user?.id ?? "guest"} />}
           </Suspense>
         </div>
       ) : detail ? (
@@ -133,6 +135,6 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
       <div className={`toast mono${toast ? " is-on" : ""}`} role="status">
         {toast}
       </div>
-    </>
+    </Account.Provider>
   );
 }

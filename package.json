@@ -14,24 +14,25 @@
     "test": "node --test src/analyst/tests/*.test.mjs"
   },
   "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
     "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/work-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
-    "fflate": "^0.8.4",
-    "papaparse": "^5.7.2",
-    "read-excel-file": "^9.3.29",
+    "@supabase/supabase-js": "^2.120.1",
     "echarts": "^6.1.0",
-    "lucide-react": "^1.93.0"
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.93.0",
+    "papaparse": "^5.7.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "read-excel-file": "^9.3.29"
   },
   "devDependencies": {
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
-    "vite": "^6.0.7",
-    "@types/papaparse": "^5.5.3"
+    "vite": "^6.0.7"
   }
 }

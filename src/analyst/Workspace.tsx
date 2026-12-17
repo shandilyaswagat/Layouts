@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { Account } from "../lib/account";
 import { recommend } from "./insights";
 import { Board } from "./Board";
 import { select } from "./data";
@@ -26,7 +28,12 @@ import {
   type Config,
   type Kind,
 } from "./schema.ts";
-import { browserStorage, type LayoutStorage } from "./storage.ts";
+import { client } from "../lib/account";
+import {
+  accountStorage,
+  browserStorage,
+  type LayoutStorage,
+} from "./storage.ts";
 import type { connect } from "./query.ts";
 import "./workspace.css";
 
@@ -56,6 +63,7 @@ const empty: Config = {
   sheet: "",
 };
 export function Workspace({ back }: { back: () => void }) {
+  const user = useContext(Account);
   const [dashboardId, setDashboardId] = useState("");
   const [storage, setStorage] = useState<LayoutStorage>(),
     [problem, report] = useState(""),
@@ -97,15 +105,18 @@ export function Workspace({ back }: { back: () => void }) {
   );
   const max = Math.max(1, ...result.map((x) => Math.abs(x.amount || 0)));
   useEffect(() => {
-    browserStorage()
+    const owner = user?.id;
+    (owner && client ? accountStorage(client, owner) : browserStorage())
       .then(setStorage)
       .catch(() =>
         report(
-          "Could not open browser storage. You can still analyze files locally.",
+          owner
+            ? "Could not load your Layoutss dashboards. Try reloading the page."
+            : "Could not open browser storage. You can still analyze files locally.",
         ),
       );
     return () => reader.current?.terminate();
-  }, []);
+  }, [user?.id]);
   useEffect(() => {
     if (!active || !data?.rows) return;
     const controller = new AbortController();
@@ -265,7 +276,7 @@ export function Workspace({ back }: { back: () => void }) {
     if (location.hash === "#studio") demo();
   }, []);
   async function saveBoard(next: Config) {
-    if (!storage?.add) throw Error("Browser storage unavailable");
+    if (!storage?.add) throw Error("Storage unavailable");
     let id = dashboardId;
     if (id) await storage.update(id, next);
     else id = await storage.add(next);
@@ -308,7 +319,7 @@ export function Workspace({ back }: { back: () => void }) {
       });
       save(false);
     } catch {
-      warn("Could not save. Check browser storage and retry.");
+      warn("Could not save this view. Please retry.");
     } finally {
       wait(false);
     }
@@ -431,8 +442,9 @@ export function Workspace({ back }: { back: () => void }) {
               </h2>
               {!storage?.items.length && (
                 <p className="quiet">
-                  Layouts saved here are available to anyone using this browser
-                  profile.
+                  {user
+                    ? "Save a dashboard to your Layoutss account to see it here."
+                    : "Anyone using this browser profile can see guest saves."}
                 </p>
               )}
               {storage?.items.map((item) => (
@@ -647,7 +659,8 @@ export function Workspace({ back }: { back: () => void }) {
                   </button>
                   <p>
                     Save the view name, sheet name, column names, types and
-                    chart settings only.
+                    chart settings{" "}
+                    {user ? "to your Layoutss account" : "in this browser"}.
                   </p>
                 </form>
               )}

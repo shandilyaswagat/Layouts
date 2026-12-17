@@ -1,44 +1,124 @@
-import { useEffect } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Account, client } from "../lib/account";
 
 export function SignInModal({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const user = useContext(Account);
+  const [pending, setPending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
+    const node = dialog.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return;
+    setError("");
+    setPending(true);
+    try {
+      if (!client) throw Error();
+      if (user) {
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) throw error;
+        onClose();
+      } else {
+        const email = String(new FormData(e.currentTarget).get("email")).trim();
+        const { error } = await client.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: location.origin + "/analyst" },
+        });
+        if (error) throw error;
+        setSent(true);
+      }
+    } catch (err) {
+      setError(
+        user
+          ? "Sign out failed. Please retry."
+          : err instanceof Error && "status" in err && err.status === 429
+            ? "Too many requests. Please wait before trying again."
+            : "Could not send the link. Check your email address and try again.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
   return (
-    <div className="modal-scrim" onClick={onClose} role="presentation">
-      <div
-        className="modal modal-sm"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="signin-title"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <dialog
+      className="modal modal-sm account-dialog"
+      aria-labelledby="signin-title"
+      ref={dialog}
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === dialog.current) onClose();
+      }}
+    >
+      <form onSubmit={submit}>
         <div className="modal-head">
           <div>
-            <div className="ai-tag">COMING SOON</div>
-            <h3 id="signin-title" style={{ marginTop: 12 }}>
-              Accounts are not open yet
+            <h3 id="signin-title">
+              {user
+                ? "Your Layoutss account"
+                : sent
+                  ? "Check your email"
+                  : "Sign in to Layoutss"}
             </h3>
             <p>
-              One Layoutss account will cover the library and TheAnalyst. You can use both now. Saved dashboards stay in this browser.
+              {user
+                ? user.email
+                : sent
+                  ? "Open the sign-in link in this browser to continue to TheAnalyst."
+                  : "Use one account across Layoutss and TheAnalyst. Your first sign-in creates your account."}
             </p>
           </div>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+          <button
+            type="button"
+            className="modal-close"
+            onClick={onClose}
+            aria-label="Close"
+          >
             ×
           </button>
         </div>
-
+        {!user && !sent && (
+          <label>
+            Email address
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+        )}
+        {user && (
+          <p className="account-note">
+            Signing out closes your current workspace. Save any changes first.
+          </p>
+        )}
+        {error && (
+          <p className="account-note" role="alert">
+            {error}
+          </p>
+        )}
         <div className="modal-foot">
-          <button type="button" className="btn-solid" onClick={onClose}>
-            Keep browsing
-          </button>
+          {sent && !user ? (
+            <button type="button" className="btn-solid" onClick={onClose}>
+              Done
+            </button>
+          ) : (
+            <button type="submit" className="btn-solid" disabled={pending}>
+              {pending
+                ? "Please wait…"
+                : user
+                  ? "Sign out"
+                  : "Email me a sign-in link"}
+            </button>
+          )}
         </div>
-      </div>
-    </div>
+      </form>
+    </dialog>
   );
 }

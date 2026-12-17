@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { Account } from "../lib/account";
 import { Analyst } from "./AskAnalyst";
 import { recommend, insight } from "./insights";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -372,6 +374,7 @@ function Editor({
   );
 }
 export function Board({ config, rows, engine, save }: Props) {
+  const user = useContext(Account);
   const cols = config.columns;
   const recommended = useMemo(() => recommend(cols, rows), [cols, rows]);
   const [cards, set] = useState<Card[]>(
@@ -455,9 +458,9 @@ export function Board({ config, rows, engine, save }: Props) {
     wait(true);
     try {
       await save({ ...config, name: name.trim(), dashboard: cards });
-      notify("Saved in this browser");
+      notify(user ? "Saved to Layoutss" : "Saved in this browser");
     } catch {
-      notify("Could not save. Check browser storage.");
+      notify("Could not save this dashboard. Please retry.");
     } finally {
       wait(false);
     }
@@ -518,7 +521,8 @@ export function Board({ config, rows, engine, save }: Props) {
         </button>
       </div>
       <div className="subnote">
-        Saves layout, titles and column settings in this browser only. Rows and
+        Saves layout, titles and column settings{" "}
+        {user ? "to your Layoutss account" : "in this browser only"}. Rows and
         filter values stay in this tab.
       </div>
       <form

@@ -1,3 +1,5 @@
+import {useContext} from "react";
+import {Account} from "../lib/account";
 import { Link } from "./Link";
 import { useTheme } from "../lib/theme";
 
@@ -9,6 +11,7 @@ type Props = {
 };
 
 export function Header({ path, navigate, flash, onSignIn }: Props) {
+  const user = useContext(Account);
   const { accentName, toggle, cycleAccent } = useTheme();
 
   return (
@@ -58,7 +61,7 @@ export function Header({ path, navigate, flash, onSignIn }: Props) {
             </span>
           </button>
           <button type="button" className="btn-accent" onClick={onSignIn}>
-            Sign in
+            {user ? "Account" : "Sign in"}
           </button>
         </div>
       </div>

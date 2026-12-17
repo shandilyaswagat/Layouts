@@ -28,9 +28,9 @@ Opens on <http://localhost:5173>. Use Node 24 and npm.
 
 ## TheAnalyst
 
-Open **TheAnalyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The Layoutss router loads the dashboard on demand from `src/analyst/`. The site shares a single React runtime, header, account entry point, mobile dock, favicon and build. When authentication is enabled, use the Layoutss session for every feature.
+Open **TheAnalyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The Layoutss router loads the dashboard on demand from `src/analyst/`. The site shares a single React runtime, header, account entry point, mobile dock, favicon and build. One Layoutss email sign-in covers the entire site.
 
-The spreadsheet stays in the browser. Saved dashboards retain column names, types and chart settings in local storage for the current browser profile and origin. Reattach the file to refresh an imported dashboard. Anyone using that browser profile can see those settings. Account sync is inactive. Dashboard prompts and questions work locally by default. Recommended charts use column types and category counts. In Ask TheAnalyst try “Median sales by region”, “Now by month” or “Compare sales across products”. The builder opens Ask TheAnalyst on the filtered rows.
+The spreadsheet stays in the browser. Guests save to the current browser profile. Signed-in users save dashboard and view settings (names, sheet, columns, types, chart definitions) to their own Supabase account. File rows and filter values stay in memory. Reattach the file to restore an imported dashboard. Sample overview filters stay in browser storage. Guest layouts are never uploaded automatically. Dashboard prompts and questions work locally by default. Recommended charts use column types and category counts. In Ask TheAnalyst try “Median sales by region”, “Now by month” or “Compare sales across products”. The builder opens Ask TheAnalyst on the filtered rows.
 
 ### Optional Groq access
 
@@ -190,3 +190,7 @@ The source carries no licence, so the default applies: you may read it, but
 copying, modifying, redistributing and reusing it are not permitted without
 written permission. The dashboard layouts and palettes published on the site
 are free to use in your own work. That is the product. This repository is not.
+
+### Layoutss accounts
+
+Use the email link in the same browser profile that requested it (PKCE). Allow the exact preview origin followed by `/analyst` in Supabase Authentication → URL Configuration for each new preview. The client uses the public Layoutss URL and publishable key. To use a different project, supply both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then run `analyst/supabase.sql` once on the empty project. Never use a service role or secret key in the browser.
