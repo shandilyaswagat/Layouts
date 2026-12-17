@@ -36,19 +36,27 @@ export function Chart({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = ref.current!,
+    const el = ref.current!;
+    let chart: ReturnType<typeof init> | undefined;
+    // A draft stays mounted while the user visits other reports.
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry.contentRect.width || !entry.contentRect.height) return;
+      if (chart) {
+        chart.resize();
+        return;
+      }
       chart = init(el);
-    chart.setOption({
-      animation: false,
-      textStyle: { fontFamily: "Work Sans Variable, sans-serif" },
-      ...option,
+      chart.setOption({
+        animation: false,
+        textStyle: { fontFamily: "Work Sans Variable, sans-serif" },
+        ...option,
+      });
+      if (click) chart.on("click", (p) => click(p.dataIndex));
     });
-    if (click) chart.on("click", (p) => click(p.dataIndex));
-    const observer = new ResizeObserver(() => chart.resize());
     observer.observe(el);
     return () => {
       observer.disconnect();
-      chart.dispose();
+      chart?.dispose();
     };
   }, [option, click]);
   return (

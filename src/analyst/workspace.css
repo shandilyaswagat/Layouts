@@ -1,13 +1,8 @@
 .analyst-page .personal {
   min-height: 60vh;
 }
-.analyst-page .personal header,
 .analyst-page .personal article {
   background: var(--card);
-}
-.analyst-page .personal section {
-  max-width: 1180px;
-  padding-top: 32px;
 }
 .analyst-page .personal select {
   position: static;
@@ -26,10 +21,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60px 16px;
+  padding: clamp(32px, 7vh, 64px) 16px;
   gap: 10px;
-  background: var(--card);
-  border: 1.5px dashed var(--quiet);
+  background: color-mix(in srgb, var(--accent-soft) 24%, var(--card));
+  border: 1px dashed var(--accent-edge);
   border-radius: 14px;
 }
 .analyst-page .dropzone > span {
@@ -78,7 +73,7 @@
   display: flex;
   align-items: center;
   gap: 15px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   margin-top: 16px;
   padding-top: 16px;
 }
@@ -123,7 +118,7 @@
   top: 0;
 }
 .analyst-page .bars {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   margin-top: 22px;
   padding: 20px 0 8px;
   overflow-wrap: anywhere;
@@ -145,16 +140,6 @@
   text-align: right;
 }
 @media (max-width: 720px) {
-  .analyst-page .personal section {
-    padding-top: 25px;
-  }
-  .analyst-page .personal header .truncate,
-  .analyst-page .importBtn span {
-    display: none;
-  }
-  .analyst-page .personal header {
-    justify-content: space-between;
-  }
   .analyst-page .personal .subtitle {
     font-size: 0.77rem;
   }
@@ -166,7 +151,35 @@
   .analyst-page .personal .controls p {
     font-size: 0.8rem;
   }
-  .analyst-page .personal h1 {
-    max-width: 78vw;
+}
+
+.analyst-page .personal .report-title {
+  max-width: 100%;
+}
+.analyst-page .personal .subtitle {
+  overflow-wrap: anywhere;
+}
+.analyst-page .personal .heading > .btn {
+  flex-shrink: 0;
+}
+
+.analyst-page .dashboard-content:not([hidden]) {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.analyst-page .draft-note {
+  color: var(--secondary);
+}
+@media (max-width: 720px) {
+  .analyst-page .personal .heading:has(.close-workspace) .report-title {
+    flex: 1;
+  }
+  .analyst-page .close-workspace {
+    width: 44px;
+    justify-content: center;
+  }
+  .analyst-page .close-workspace span {
+    display: none;
   }
 }

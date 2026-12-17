@@ -151,9 +151,6 @@
 .analyst-page .tileEdit input {
   min-width: 0;
 }
-.analyst-page .demoStart {
-  justify-self: center;
-}
 @media (max-width: 880px) {
   .analyst-page .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -189,12 +186,6 @@
   }
   .analyst-page .boardName {
     min-width: 80%;
-  }
-  .analyst-page .demoStart {
-    max-width: 100%;
-    white-space: normal;
-    height: auto;
-    min-height: 40px;
   }
   .analyst-page .tileGraph {
     height: 185px;

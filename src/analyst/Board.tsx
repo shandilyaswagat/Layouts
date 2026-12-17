@@ -1,4 +1,9 @@
-import { useContext } from "react";
+import {
+  useContext,
+  useLayoutEffect,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { Account } from "../lib/account";
 import { Analyst } from "./AskAnalyst";
 import { recommend, insight } from "./insights";
@@ -43,7 +48,9 @@ import type { connect } from "./query.ts";
 import "./board.css";
 
 type Engine = Awaited<ReturnType<typeof connect>>;
+export type ExportSetter = Dispatch<SetStateAction<(() => void) | null>>;
 type Props = {
+  setExportBoard: ExportSetter;
   config: Config;
   rows: string[][];
   engine: Engine;
@@ -373,7 +380,7 @@ function Editor({
     </dialog>
   );
 }
-export function Board({ config, rows, engine, save }: Props) {
+export function Board({ config, rows, engine, save, setExportBoard }: Props) {
   const user = useContext(Account);
   const cols = config.columns;
   const recommended = useMemo(() => recommend(cols, rows), [cols, rows]);
@@ -420,6 +427,12 @@ export function Board({ config, rows, engine, save }: Props) {
     () => (filters.length ? rows.filter((r) => matches(r, filters)) : rows),
     [rows, filters],
   );
+  useLayoutEffect(() => {
+    setExportBoard(
+      () => () => download(name, [cols.map((c) => c.name), ...visible]),
+    );
+    return () => setExportBoard(null);
+  }, [setExportBoard, name, cols, visible]);
   const suggestion = recommended.prompt;
   function update(next: Card[]) {
     undo(cards);
@@ -504,13 +517,6 @@ export function Board({ config, rows, engine, save }: Props) {
             filters={filters}
           />
         )}
-        <button
-          className="btn"
-          onClick={() => download(name, [cols.map((c) => c.name), ...visible])}
-        >
-          <Download />
-          Export CSV
-        </button>
         <button
           className="btn dark"
           disabled={busy || !cards.length || !!failure}

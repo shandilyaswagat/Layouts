@@ -170,7 +170,6 @@
 }
 .analyst-page .nav,
 .analyst-page .btn,
-.analyst-page header,
 .analyst-page .filters,
 .analyst-page .metricTitle,
 .analyst-page .delta,
@@ -243,15 +242,6 @@
   width: 34px;
   height: 34px;
   font-weight: 600;
-}
-.analyst-page header {
-  min-height: 65px;
-  flex-wrap: wrap;
-  padding-block: 10px;
-  border-bottom: 1px solid var(--border);
-  padding-inline: 0;
-  gap: 10px;
-  color: var(--secondary);
 }
 .analyst-page .btn svg:last-child {
   width: 14px;
@@ -708,9 +698,6 @@
   .analyst-page .filters .btn {
     font-size: 0.78rem;
   }
-  .analyst-page header {
-    min-height: 56px;
-  }
 }
 .analyst-page .btn.dark {
   background: var(--accent-ink);
@@ -735,11 +722,6 @@
   padding: 7px 10px;
 }
 @media (max-width: 720px) {
-  .analyst-page header {
-    gap: 6px;
-    padding: 8px 12px;
-  }
-  .analyst-page header .btn,
   .analyst-page .filters .btn,
   .analyst-page .region,
   .analyst-page .nav {
@@ -781,18 +763,6 @@
   .analyst-page .filters label.btn > svg:first-child {
     display: none;
   }
-  .analyst-page .personal header .btn svg {
-    display: none;
-  }
-}
-@media (max-width: 365px) {
-  .analyst-page header {
-    gap: 3px;
-    padding-inline: 6px;
-  }
-  .analyst-page header .btn.dark svg {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .analyst-page *,
@@ -832,8 +802,7 @@
 .analyst-page .report-caption,
 .analyst-page .report-links button,
 .analyst-page .report-title,
-.analyst-page .sidebar-toggle,
-.analyst-page .back-report {
+.analyst-page .sidebar-toggle {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -861,7 +830,7 @@
   border: 0;
   border-top: 1px solid var(--border);
 }
-.analyst-page .report-links button:hover,
+.analyst-page .report-links button:enabled:hover,
 .analyst-page .sidebar-toggle:hover {
   background: var(--hover);
   color: var(--text);
@@ -878,7 +847,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
-.analyst-page .report-links .build-report {
+.analyst-page .report-links .build-report:not([aria-current]) {
   background: var(--accent-ink);
   color: var(--bg);
   margin-top: 6px;
@@ -886,7 +855,7 @@
   justify-content: center;
   gap: 6px;
 }
-.analyst-page .report-links .build-report:hover {
+.analyst-page .report-links .build-report:not([aria-current]):enabled:hover {
   background: color-mix(in srgb, var(--accent-ink) 84%, var(--text));
   color: var(--bg);
 }
@@ -919,10 +888,7 @@
 .analyst-page .report-drawer button {
   min-height: 44px;
 }
-.analyst-page .back-report {
-  font-weight: 500;
-  color: var(--accent-ink);
-}
+
 .analyst-page .remove {
   opacity: 1;
 }

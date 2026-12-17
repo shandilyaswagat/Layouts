@@ -1,7 +1,7 @@
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 import { Account } from "../lib/account";
 import { recommend } from "./insights";
-import { Board } from "./Board";
+import { Board, type ExportSetter } from "./Board";
 import { select } from "./data";
 import { Analyst } from "./AskAnalyst";
 import { useState, useEffect, useRef, useMemo, type ChangeEvent } from "react";
@@ -15,7 +15,6 @@ import {
   Trash2,
   Bookmark,
   ChartColumn,
-  LayoutDashboard,
   X,
   Check,
   LoaderCircle,
@@ -62,7 +61,15 @@ const empty: Config = {
   op: "count",
   sheet: "",
 };
-export function Workspace({ back }: { back: () => void }) {
+export function Workspace({
+  studio,
+  toggle,
+  setExportBoard,
+}: {
+  studio: boolean;
+  toggle: ReactNode;
+  setExportBoard: ExportSetter;
+}) {
   const user = useContext(Account);
   const [dashboardId, setDashboardId] = useState("");
   const [storage, setStorage] = useState<LayoutStorage>(),
@@ -88,6 +95,7 @@ export function Workspace({ back }: { back: () => void }) {
     () => data?.rows && check(data.rows, columns),
     [data, columns],
   );
+  const issues = stats?.reduce((n, c) => n + c.invalid, 0) ?? 0;
   const numbers = columns
     .map((c, i) => (c.type === "Number" ? i : -1))
     .filter((i) => i >= 0);
@@ -133,6 +141,7 @@ export function Workspace({ back }: { back: () => void }) {
           );
           setBusy("");
           activate(false);
+          if (location.hash === "#studio") location.hash = "data";
         }
       });
     return () => controller.abort();
@@ -176,7 +185,7 @@ export function Workspace({ back }: { back: () => void }) {
   }
   function read(source?: File, index: number | string = 0) {
     if (source) {
-      reset(saved);
+      reset(active ? undefined : saved);
       setFile(source.name);
       reader.current = new Worker(
         new URL("./reader.worker.ts", import.meta.url),
@@ -207,7 +216,7 @@ export function Workspace({ back }: { back: () => void }) {
         warn(d.error);
         return;
       }
-      if (saved) {
+      if (saved && !active) {
         if (
           JSON.stringify(saved.config.columns.map((c) => c.name)) !==
           JSON.stringify(d.columns.map((c) => c.name))
@@ -271,10 +280,15 @@ export function Workspace({ back }: { back: () => void }) {
       },
     );
     activate(true);
+    if (item) location.hash = "studio";
   }
   useEffect(() => {
-    if (location.hash === "#studio") demo();
-  }, []);
+    // Run only when entering the builder. Edits and type changes must not restart it.
+    if (!studio || active) return;
+    if (!file && !saved) demo();
+    else if (data?.rows && !issues && !data.error) activate(true);
+    else location.hash = "data";
+  }, [studio]);
   async function saveBoard(next: Config) {
     if (!storage?.add) throw Error("Storage unavailable");
     let id = dashboardId;
@@ -291,7 +305,7 @@ export function Workspace({ back }: { back: () => void }) {
     configure(next);
   }
   function upload(f?: File) {
-    if (f) read(f, saved?.config.sheet ?? 0);
+    if (f) read(f, active ? 0 : (saved?.config.sheet ?? 0));
   }
   function edit(i: number, t: Kind) {
     const next = columns.map((c, j) => (i === j ? { ...c, type: t } : c));
@@ -341,17 +355,12 @@ export function Workspace({ back }: { back: () => void }) {
       wait(false);
     }
   }
-  const issues = stats?.reduce((n, c) => n + c.invalid, 0) ?? 0;
+  const parked = active && !studio;
   const missing = stats?.reduce((n, c) => n + c.missing, 0) ?? 0;
   const name =
     op === "count" ? "Rows" : operations[op] + " of " + columns[measure]?.name;
   return (
-    <main className="personal">
-      <header className="report-nav">
-        <button className="back-report" onClick={back}>
-          <ChevronLeft /> Sample Store
-        </button>
-      </header>
+    <div className="personal">
       <section>
         <input
           ref={input}
@@ -365,30 +374,41 @@ export function Workspace({ back }: { back: () => void }) {
           }}
         />
         <div className="heading">
-          <div className="min-w-0">
-            <h1 className="truncate">
-              {active
-                ? file
-                : saved
-                  ? "Reconnect " + saved.config.name
-                  : "My data"}
-            </h1>
-            <div className="subtitle">
-              <LockKeyhole />
-              Your rows stay in this tab. Save a layout to reuse it later.
+          <div className="report-title min-w-0">
+            {toggle}
+            <div className="min-w-0">
+              <h1>{studio ? "Build dashboard" : "Import file"}</h1>
+              <div className="subtitle">
+                {file && !parked ? (
+                  <>
+                    <FileSpreadsheet />
+                    <span className="truncate" title={file}>
+                      {file}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <LockKeyhole />
+                    {saved && !parked
+                      ? "Reconnect " + saved.config.name
+                      : "Your spreadsheet stays in this browser."}
+                  </>
+                )}
+              </div>
             </div>
           </div>
-          {(file || saved) && (
+          {!parked && (file || saved) && (
             <button
-              className="btn"
+              className="btn close-workspace"
+              aria-label={config.demo ? "Close dashboard" : "Close file"}
               onClick={() => {
                 reset();
-                history.replaceState(null, "", location.pathname + "#data");
+                if (studio) location.hash = "data";
                 window.scrollTo(0, 0);
               }}
             >
               <X />
-              Close file
+              <span>{config.demo ? "Close dashboard" : "Close file"}</span>
             </button>
           )}
         </div>
@@ -400,8 +420,14 @@ export function Workspace({ back }: { back: () => void }) {
             {busy}
           </div>
         )}
-        {!data && !busy && (
+        {(!data || parked) && !busy && (
           <>
+            {parked && (
+              <p className="draft-note">
+                Choose Build dashboard to resume your work. Opening a file or
+                saved view replaces the current dashboard.
+              </p>
+            )}
             <button
               className="dropzone"
               onClick={() => input.current?.click()}
@@ -415,12 +441,12 @@ export function Workspace({ back }: { back: () => void }) {
                 <CloudUpload />
               </span>
               <h2>
-                {saved
+                {saved && !parked
                   ? "Select the original spreadsheet"
                   : "Drop a spreadsheet here"}
               </h2>
               <p>
-                {saved
+                {saved && !parked
                   ? "Match the saved column names and sheet to restore this view."
                   : "CSV or Excel (.xlsx) · Up to 10 MB"}
               </p>
@@ -429,12 +455,6 @@ export function Workspace({ back }: { back: () => void }) {
                 Choose file
               </b>
             </button>
-            {!saved && (
-              <button className="btn demoStart" onClick={() => demo()}>
-                <LayoutDashboard />
-                Build a sample dashboard
-              </button>
-            )}
             <article>
               <h2 className="flex items-center gap-2">
                 <Bookmark />
@@ -569,7 +589,7 @@ export function Workspace({ back }: { back: () => void }) {
                     className="btn dark ml-auto"
                     onClick={() => {
                       window.scrollTo(0, 0);
-                      activate(true);
+                      location.hash = "studio";
                     }}
                   >
                     <ChartColumn />
@@ -581,13 +601,14 @@ export function Workspace({ back }: { back: () => void }) {
           </article>
         )}
         {active && data && (
-          <>
+          <div className="dashboard-content" hidden={parked}>
             {run && (
               <Board
                 config={config}
                 rows={data.rows}
                 engine={run}
                 save={saveBoard}
+                setExportBoard={setExportBoard}
               />
             )}
             <article>
@@ -605,6 +626,7 @@ export function Workspace({ back }: { back: () => void }) {
                   <button
                     className="btn"
                     onClick={() => {
+                      location.hash = "data";
                       activate(false);
                       setRun(undefined);
                       show([]);
@@ -803,9 +825,9 @@ export function Workspace({ back }: { back: () => void }) {
                 </button>
               </footer>
             </article>
-          </>
+          </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

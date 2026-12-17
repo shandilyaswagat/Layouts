@@ -89,17 +89,26 @@ function Modal({
     </dialog>
   );
 }
+function workspaceRoute() {
+  return location.hash === "#data" || location.hash === "#studio"
+    ? location.hash
+    : "";
+}
+
 export default function AnalystPage() {
   const { colors } = useChartPalette();
   const compact = useMedia("(max-width: 1000px)");
   const drawer = useRef<HTMLDialogElement>(null);
   const [collapsed, setCollapsed] = useState(false);
-  const [personal, switchTo] = useState(
-    ["#data", "#studio"].includes(location.hash),
-  );
+  const [route, setRoute] = useState(workspaceRoute);
+  // Keep the current file or draft mounted during trips to sample reports.
+  const [workspace, setWorkspace] = useState(workspaceRoute);
+  const [exportBoard, setExportBoard] = useState<(() => void) | null>(null);
   useEffect(() => {
     const handle = () => {
-      switchTo(["#data", "#studio"].includes(location.hash));
+      const next = workspaceRoute();
+      setRoute(next);
+      if (next) setWorkspace(next);
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", handle);
@@ -130,6 +139,7 @@ export default function AnalystPage() {
     direction(false);
   }
   function go(i: number) {
+    if (route) location.hash = "";
     reset();
     navigate(i);
     window.scrollTo(0, 0);
@@ -228,16 +238,6 @@ export default function AnalystPage() {
     warn("");
     open("Save view");
   }
-  if (personal)
-    return (
-      <Workspace
-        back={() => {
-          history.replaceState(null, "", location.pathname);
-          switchTo(false);
-          window.scrollTo(0, 0);
-        }}
-      />
-    );
   const toggle = (
     <button
       className="sidebar-toggle"
@@ -252,10 +252,15 @@ export default function AnalystPage() {
       <PanelLeft />
     </button>
   );
+  const exportAction = route
+    ? route === "#studio"
+      ? exportBoard
+      : null
+    : download;
   const sidebar = (
     <nav
       className="report-links"
-      aria-label="Sample store reports"
+      aria-label="Reports and dashboard tools"
       id="report-links"
     >
       <div className="report-caption">
@@ -276,7 +281,7 @@ export default function AnalystPage() {
         return (
           <button
             key={name}
-            aria-current={page === i ? "page" : undefined}
+            aria-current={!route && page === i ? "page" : undefined}
             onClick={() => {
               drawer.current?.close();
               go(i);
@@ -312,6 +317,7 @@ export default function AnalystPage() {
         aria-label="Dashboard actions"
       >
         <button
+          aria-current={route === "#data" ? "page" : undefined}
           onClick={() => {
             drawer.current?.close();
             enter();
@@ -320,15 +326,18 @@ export default function AnalystPage() {
           <Upload /> Import file
         </button>
         <button
+          disabled={!exportAction}
+          title={!exportAction ? "Analyze data to export rows" : undefined}
           onClick={() => {
             drawer.current?.close();
-            download();
+            exportAction?.();
           }}
         >
           <Download /> Export CSV
         </button>
         <button
           className="build-report"
+          aria-current={route === "#studio" ? "page" : undefined}
           onClick={() => {
             drawer.current?.close();
             location.hash = "studio";
@@ -359,321 +368,336 @@ export default function AnalystPage() {
           !collapsed && <aside>{sidebar}</aside>
         )}
         <div className="report-body">
-          <section>
-            <div className="heading">
-              <div className="report-title">
-                {(compact || collapsed) && toggle}
-                <div>
-                  <h1>{page ? nav[page] : "Sales overview"}</h1>
-                  <div className="subtitle">
-                    {compact || collapsed ? "Sample Store" : "Sample data"}{" "}
-                    <span>·</span>{" "}
-                    {month < 0 ? "Jan – Dec 2026" : period(month)}
+          {workspace && (
+            <div hidden={!route}>
+              <Workspace
+                studio={workspace === "#studio"}
+                toggle={(compact || collapsed) && toggle}
+                setExportBoard={setExportBoard}
+              />
+            </div>
+          )}
+          {!route && (
+            <section>
+              <div className="heading">
+                <div className="report-title">
+                  {(compact || collapsed) && toggle}
+                  <div>
+                    <h1>{page ? nav[page] : "Sales overview"}</h1>
+                    <div className="subtitle">
+                      {compact || collapsed ? "Sample Store" : "Sample data"}{" "}
+                      <span>·</span>{" "}
+                      {month < 0 ? "Jan – Dec 2026" : period(month)}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="filters">
-                <Analyst
-                  sample
-                  source={period(month) + " · " + (region || "All regions")}
-                  columns={[
-                    { name: "Sales", type: "Number" },
-                    { name: "Region", type: "Text" },
-                    { name: "Product", type: "Text" },
-                    { name: "Customer", type: "Text" },
-                    { name: "Date", type: "Date" },
-                    { name: "Order ID", type: "Text" },
-                  ]}
-                  rows={rows.map((r) => [
-                    (r.cents / 100).toFixed(2),
-                    r.region,
-                    r.product,
-                    r.customer,
-                    r.date,
-                    String(r.id),
-                  ])}
-                />
-                {(month >= 0 || region) && (
-                  <button className="reset" onClick={() => filter(-1, "")}>
-                    Reset
-                  </button>
-                )}
-                <label className="btn">
-                  <CalendarDays />
-                  {period(month)}
-                  <ChevronDown />
-                  <select
-                    aria-label="Month"
-                    value={month}
-                    onChange={(e) => filter(+e.target.value, region)}
-                  >
-                    <option value={-1}>{period(-1)}</option>
-                    {months.map((m, i) => (
-                      <option value={i} key={m}>
-                        {period(i)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="btn">
-                  <Globe2 />
-                  {region || "All regions"}
-                  <ChevronDown />
-                  <select
-                    aria-label="Region"
-                    value={region}
-                    onChange={(e) => filter(month, e.target.value)}
-                  >
-                    <option value="">All regions</option>
-                    {regions.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            </div>
-            {!page && (
-              <>
-                <div className="metrics">
-                  {["Total sales", "Total orders", "Average order value"].map(
-                    (name, i) => {
-                      const delta = prev[i]
-                        ? (totals[i] / prev[i] - 1) * 100
-                        : null;
-                      return (
-                        <article key={name}>
-                          <div className="metricTitle">
-                            {name}
-                            <button
-                              aria-label={"Explain " + name}
-                              onClick={() => open(name)}
-                            >
-                              <Info />
-                            </button>
-                          </div>
-                          <strong>
-                            {i === 1
-                              ? totals[i].toLocaleString("en-US")
-                              : money(totals[i])}
-                          </strong>
-                          <div className="delta">
-                            {delta === null ? (
-                              "No prior orders"
-                            ) : (
-                              <>
-                                <b className={delta < 0 ? "negative" : ""}>
-                                  {delta < 0 ? (
-                                    <ArrowDownRight />
-                                  ) : (
-                                    <ArrowUpRight />
-                                  )}
-                                  {Math.abs(delta).toFixed(1)}%
-                                </b>
-                                vs. 2025
-                              </>
-                            )}
-                          </div>
-                          <Spark index={i} data={points.map((p) => p[i])} />
-                        </article>
-                      );
-                    },
+                <div className="filters">
+                  <Analyst
+                    sample
+                    source={period(month) + " · " + (region || "All regions")}
+                    columns={[
+                      { name: "Sales", type: "Number" },
+                      { name: "Region", type: "Text" },
+                      { name: "Product", type: "Text" },
+                      { name: "Customer", type: "Text" },
+                      { name: "Date", type: "Date" },
+                      { name: "Order ID", type: "Text" },
+                    ]}
+                    rows={rows.map((r) => [
+                      (r.cents / 100).toFixed(2),
+                      r.region,
+                      r.product,
+                      r.customer,
+                      r.date,
+                      String(r.id),
+                    ])}
+                  />
+                  {(month >= 0 || region) && (
+                    <button className="reset" onClick={() => filter(-1, "")}>
+                      Reset
+                    </button>
                   )}
+                  <label className="btn">
+                    <CalendarDays />
+                    {period(month)}
+                    <ChevronDown />
+                    <select
+                      aria-label="Month"
+                      value={month}
+                      onChange={(e) => filter(+e.target.value, region)}
+                    >
+                      <option value={-1}>{period(-1)}</option>
+                      {months.map((m, i) => (
+                        <option value={i} key={m}>
+                          {period(i)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="btn">
+                    <Globe2 />
+                    {region || "All regions"}
+                    <ChevronDown />
+                    <select
+                      aria-label="Region"
+                      value={region}
+                      onChange={(e) => filter(month, e.target.value)}
+                    >
+                      <option value="">All regions</option>
+                      {regions.map((r) => (
+                        <option key={r}>{r}</option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
-                <div className="graphs">
-                  <article>
-                    <div className="flex items-center justify-between">
-                      <h2>Sales over time</h2>
-                      <div className="switch">
+              </div>
+              {!page && (
+                <>
+                  <div className="metrics">
+                    {["Total sales", "Total orders", "Average order value"].map(
+                      (name, i) => {
+                        const delta = prev[i]
+                          ? (totals[i] / prev[i] - 1) * 100
+                          : null;
+                        return (
+                          <article key={name}>
+                            <div className="metricTitle">
+                              {name}
+                              <button
+                                aria-label={"Explain " + name}
+                                onClick={() => open(name)}
+                              >
+                                <Info />
+                              </button>
+                            </div>
+                            <strong>
+                              {i === 1
+                                ? totals[i].toLocaleString("en-US")
+                                : money(totals[i])}
+                            </strong>
+                            <div className="delta">
+                              {delta === null ? (
+                                "No prior orders"
+                              ) : (
+                                <>
+                                  <b className={delta < 0 ? "negative" : ""}>
+                                    {delta < 0 ? (
+                                      <ArrowDownRight />
+                                    ) : (
+                                      <ArrowUpRight />
+                                    )}
+                                    {Math.abs(delta).toFixed(1)}%
+                                  </b>
+                                  vs. 2025
+                                </>
+                              )}
+                            </div>
+                            <Spark index={i} data={points.map((p) => p[i])} />
+                          </article>
+                        );
+                      },
+                    )}
+                  </div>
+                  <div className="graphs">
+                    <article>
+                      <div className="flex items-center justify-between">
+                        <h2>Sales over time</h2>
+                        <div className="switch">
+                          <button
+                            aria-label="Line chart"
+                            aria-pressed={!bar}
+                            onClick={() => setBar(false)}
+                          >
+                            <ChartNoAxesCombined />
+                          </button>
+                          <button
+                            aria-label="Bar chart"
+                            aria-pressed={bar}
+                            onClick={() => setBar(true)}
+                          >
+                            <ChartColumn />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="legend">
+                        <span />
+                        2026
                         <button
-                          aria-label="Line chart"
-                          aria-pressed={!bar}
-                          onClick={() => setBar(false)}
+                          aria-pressed={compare}
+                          onClick={() => setCompare(!compare)}
                         >
-                          <ChartNoAxesCombined />
-                        </button>
-                        <button
-                          aria-label="Bar chart"
-                          aria-pressed={bar}
-                          onClick={() => setBar(true)}
-                        >
-                          <ChartColumn />
+                          <i />
+                          2025
                         </button>
                       </div>
-                    </div>
-                    <div className="legend">
-                      <span />
-                      2026
-                      <button
-                        aria-pressed={compare}
-                        onClick={() => setCompare(!compare)}
-                      >
-                        <i />
-                        2025
-                      </button>
-                    </div>
-                    <div className="trend">
-                      <Trend
-                        current={points.map((p) => p[0])}
-                        prior={series(prior, month).map((p) => p[0])}
-                        compare={compare}
-                        month={month}
-                        bar={bar}
-                        choose={(m) => filter(m, region)}
+                      <div className="trend">
+                        <Trend
+                          current={points.map((p) => p[0])}
+                          prior={series(prior, month).map((p) => p[0])}
+                          compare={compare}
+                          month={month}
+                          bar={bar}
+                          choose={(m) => filter(m, region)}
+                        />
+                      </div>
+                    </article>
+                    <article className="regional">
+                      <h2>Sales by region</h2>
+                      <Ring
+                        total={totals[0]}
+                        values={breakdown}
+                        choose={(r) => filter(month, region ? "" : r)}
                       />
-                    </div>
-                  </article>
-                  <article className="regional">
-                    <h2>Sales by region</h2>
-                    <Ring
-                      total={totals[0]}
-                      values={breakdown}
-                      choose={(r) => filter(month, region ? "" : r)}
+                      {regions.map((r, i) => (
+                        <button
+                          className="region"
+                          key={r}
+                          onClick={() => filter(month, r === region ? "" : r)}
+                        >
+                          <i style={{ background: colors[i] }} />
+                          {r}
+                          <b>{money(breakdown[i])}</b>
+                          <span>
+                            {totals[0]
+                              ? ((breakdown[i] / totals[0]) * 100).toFixed(1)
+                              : 0}
+                            %
+                          </span>
+                        </button>
+                      ))}
+                    </article>
+                  </div>
+                </>
+              )}
+              <article className="orderTable">
+                <div className="tools">
+                  <h2>
+                    {page ? "All " + nav[page].toLowerCase() : "Recent orders"}{" "}
+                    <span>{list.length.toLocaleString("en-US")}</span>
+                  </h2>
+                  <label className="find">
+                    <Search />
+                    <input
+                      aria-label="Search orders"
+                      placeholder="Search orders..."
+                      value={query}
+                      onChange={(e) => {
+                        search(e.target.value);
+                        paginate(0);
+                      }}
                     />
-                    {regions.map((r, i) => (
-                      <button
-                        className="region"
-                        key={r}
-                        onClick={() => filter(month, r === region ? "" : r)}
-                      >
-                        <i style={{ background: colors[i] }} />
-                        {r}
-                        <b>{money(breakdown[i])}</b>
-                        <span>
-                          {totals[0]
-                            ? ((breakdown[i] / totals[0]) * 100).toFixed(1)
-                            : 0}
-                          %
-                        </span>
-                      </button>
-                    ))}
-                  </article>
+                  </label>
+                  {!page && (
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        go(1);
+                        search(query);
+                      }}
+                    >
+                      View all
+                      <ChevronRight />
+                    </button>
+                  )}
                 </div>
-              </>
-            )}
-            <article className="orderTable">
-              <div className="tools">
-                <h2>
-                  {page ? "All " + nav[page].toLowerCase() : "Recent orders"}{" "}
-                  <span>{list.length.toLocaleString("en-US")}</span>
-                </h2>
-                <label className="find">
-                  <Search />
-                  <input
-                    aria-label="Search orders"
-                    placeholder="Search orders..."
-                    value={query}
-                    onChange={(e) => {
-                      search(e.target.value);
-                      paginate(0);
-                    }}
-                  />
-                </label>
-                {!page && (
+                <div className="overflow-auto">
+                  <table>
+                    <thead>
+                      <tr>
+                        {headers.map((h) => (
+                          <th key={h}>
+                            <button
+                              onClick={() => {
+                                direction(sort === h ? !asc : true);
+                                sortBy(h);
+                                paginate(0);
+                              }}
+                            >
+                              {h}
+                              {sort === h ? asc ? " ↑" : " ↓" : <ArrowUpDown />}
+                            </button>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {list.slice(offset, offset + size).map((o) => {
+                        const action = () => {
+                          if ("stats" in o) {
+                            go(1);
+                            search(o.name);
+                          } else inspect(o);
+                        };
+                        return (
+                          <tr
+                            key={"stats" in o ? o.name : o.id}
+                            onClick={action}
+                          >
+                            {"stats" in o ? (
+                              <>
+                                <td>
+                                  <button>{o.name}</button>
+                                </td>
+                                <td>{o.stats[1]}</td>
+                                <td>{money(o.stats[2])}</td>
+                                <td>{money(o.stats[0])}</td>
+                              </>
+                            ) : (
+                              <>
+                                <td>
+                                  <button>#{o.id}</button>
+                                </td>
+                                <td>{displayDate(o.date)}</td>
+                                <td>
+                                  <span
+                                    className={
+                                      "avatar a" +
+                                      (o.customer.charCodeAt(0) % 4)
+                                    }
+                                  >
+                                    {o.customer.split(" ").map((x) => x[0])}
+                                  </span>
+                                  {o.customer}
+                                </td>
+                                <td>{o.product}</td>
+                                <td>{o.region}</td>
+                                <td>{money(o.cents)}</td>
+                              </>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {!list.length && (
+                  <p className="text-center p-6">
+                    No matching orders. Try a different search or filter.
+                  </p>
+                )}
+                <footer>
+                  {list.length ? offset + 1 : 0}–
+                  {Math.min(offset + size, list.length)} of {list.length}
+                  <button
+                    className="btn ml-auto"
+                    disabled={!offset}
+                    aria-label="Previous page"
+                    onClick={() => paginate(offset - size)}
+                  >
+                    <ChevronLeft />
+                  </button>
                   <button
                     className="btn"
-                    onClick={() => {
-                      go(1);
-                      search(query);
-                    }}
+                    disabled={offset + size >= list.length}
+                    aria-label="Next page"
+                    onClick={() => paginate(offset + size)}
                   >
-                    View all
                     <ChevronRight />
                   </button>
-                )}
-              </div>
-              <div className="overflow-auto">
-                <table>
-                  <thead>
-                    <tr>
-                      {headers.map((h) => (
-                        <th key={h}>
-                          <button
-                            onClick={() => {
-                              direction(sort === h ? !asc : true);
-                              sortBy(h);
-                              paginate(0);
-                            }}
-                          >
-                            {h}
-                            {sort === h ? asc ? " ↑" : " ↓" : <ArrowUpDown />}
-                          </button>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.slice(offset, offset + size).map((o) => {
-                      const action = () => {
-                        if ("stats" in o) {
-                          go(1);
-                          search(o.name);
-                        } else inspect(o);
-                      };
-                      return (
-                        <tr key={"stats" in o ? o.name : o.id} onClick={action}>
-                          {"stats" in o ? (
-                            <>
-                              <td>
-                                <button>{o.name}</button>
-                              </td>
-                              <td>{o.stats[1]}</td>
-                              <td>{money(o.stats[2])}</td>
-                              <td>{money(o.stats[0])}</td>
-                            </>
-                          ) : (
-                            <>
-                              <td>
-                                <button>#{o.id}</button>
-                              </td>
-                              <td>{displayDate(o.date)}</td>
-                              <td>
-                                <span
-                                  className={
-                                    "avatar a" + (o.customer.charCodeAt(0) % 4)
-                                  }
-                                >
-                                  {o.customer.split(" ").map((x) => x[0])}
-                                </span>
-                                {o.customer}
-                              </td>
-                              <td>{o.product}</td>
-                              <td>{o.region}</td>
-                              <td>{money(o.cents)}</td>
-                            </>
-                          )}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {!list.length && (
-                <p className="text-center p-6">
-                  No matching orders. Try a different search or filter.
-                </p>
-              )}
-              <footer>
-                {list.length ? offset + 1 : 0}–
-                {Math.min(offset + size, list.length)} of {list.length}
-                <button
-                  className="btn ml-auto"
-                  disabled={!offset}
-                  aria-label="Previous page"
-                  onClick={() => paginate(offset - size)}
-                >
-                  <ChevronLeft />
-                </button>
-                <button
-                  className="btn"
-                  disabled={offset + size >= list.length}
-                  aria-label="Next page"
-                  onClick={() => paginate(offset + size)}
-                >
-                  <ChevronRight />
-                </button>
-              </footer>
-            </article>
-          </section>
+                </footer>
+              </article>
+            </section>
+          )}
         </div>
       </main>
       {order && (
@@ -699,10 +723,16 @@ export default function AnalystPage() {
         >
           {modal === "Saved views" ? (
             <>
-              <button className="btn dark mb-4" onClick={saveDialog}>
-                <Plus />
-                Save current view
-              </button>
+              {!route ? (
+                <button className="btn dark mb-4" onClick={saveDialog}>
+                  <Plus />
+                  Save current view
+                </button>
+              ) : (
+                <p className="mb-4">
+                  Choose a saved view to open the sample overview.
+                </p>
+              )}
               <div className="overflow-auto">
                 {views.map((v, i) => (
                   <div key={i} className="saved">
