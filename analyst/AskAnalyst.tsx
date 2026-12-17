@@ -437,7 +437,7 @@ function Session({
                                 (100 * Math.abs(r.amount || 0)) / chartMax +
                                 "%",
                               background:
-                                (r.amount ?? 0) < 0 ? "#8061de" : "#f9672c",
+                                (r.amount ?? 0) < 0 ? "var(--bad)" : "var(--accent)",
                             }}
                           />
                         </span>

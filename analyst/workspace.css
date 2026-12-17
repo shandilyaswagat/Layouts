@@ -1,10 +1,10 @@
 .personal {
   min-height: 100dvh;
-  background: #fafafa;
+  background: var(--surface);
 }
 .personal header,
 .personal article {
-  background: white;
+  background: var(--card);
 }
 .personal section {
   max-width: 1180px;
@@ -15,14 +15,12 @@
   opacity: 1;
   width: auto;
   max-width: 200px;
-  padding: 7px 28px 7px 10px;
-  border: 1px solid #ddd;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: white
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='none' stroke='%23555' d='m3 5 4 4 4-4'/%3E%3C/svg%3E")
-    no-repeat right 8px center;
-  appearance: none;
-  color: #25262a;
+  background: var(--card);
+  appearance: auto;
+  color: var(--text);
 }
 .dropzone {
   display: flex;
@@ -31,8 +29,8 @@
   justify-content: center;
   padding: 60px 16px;
   gap: 10px;
-  background: #fff;
-  border: 1.5px dashed #c9cbd0;
+  background: var(--card);
+  border: 1.5px dashed var(--quiet);
   border-radius: 14px;
 }
 .dropzone > span {
@@ -41,8 +39,8 @@
   border-radius: 16px;
   width: 58px;
   height: 58px;
-  background: #ffede5;
-  color: #ec5821;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   margin-bottom: 8px;
 }
 .dropzone > span svg {
@@ -53,8 +51,8 @@
   font-size: 1.25rem;
 }
 .dropzone:hover {
-  background: #fffaf7;
-  border-color: #f67b43;
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 .dropzone b {
   margin-top: 14px;
@@ -62,7 +60,7 @@
 .personal p,
 .savedRow > span,
 .controls label {
-  color: #666b75;
+  color: var(--quiet);
   font-size: 0.875rem;
 }
 .personal .quiet {
@@ -70,8 +68,8 @@
 }
 .personal [role="alert"],
 .bad {
-  color: #a52b11;
-  background: #fff0e8;
+  color: var(--bad);
+  background: var(--bad-soft);
   padding: 10px;
   border-radius: 6px;
   overflow-wrap: anywhere;
@@ -81,7 +79,7 @@
   display: flex;
   align-items: center;
   gap: 15px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
   margin-top: 16px;
   padding-top: 16px;
 }
@@ -126,7 +124,7 @@
   top: 0;
 }
 .bars {
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
   margin-top: 22px;
   padding: 20px 0 8px;
   overflow-wrap: anywhere;
@@ -146,11 +144,6 @@
 .barRow b {
   font-weight: 550;
   text-align: right;
-}
-.importBtn {
-  background: #fff5f0;
-  color: #bf4719;
-  border-color: #ffd6c2;
 }
 @media (max-width: 720px) {
   .personal section {

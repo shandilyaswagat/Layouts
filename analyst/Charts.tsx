@@ -1,3 +1,4 @@
+import { useIsDark } from "../src/lib/theme";
 import { useEffect, useRef } from "react";
 import { init, use, graphic, type EChartsCoreOption } from "echarts/core";
 import { LineChart, BarChart, PieChart } from "echarts/charts";
@@ -12,7 +13,12 @@ use([
   TooltipComponent,
   CanvasRenderer,
 ]);
-export const colors = ["#fa682a", "#8866eb", "#1ab598", "#f6be47"];
+// Keep region colors consistent across views, independent of the UI accent.
+export function useChartPalette() {
+  return useIsDark()
+    ? { colors: ["#77b3df", "#e29b76", "#69bea7", "#bc99ce"], axis: "#b0afa9", line: "#41413f" }
+    : { colors: ["#397baf", "#b3643d", "#388575", "#89619c"], axis: "#696862", line: "#e9e9e7" };
+}
 function fill(color: string) {
   return new graphic.LinearGradient(0, 0, 0, 1, [
     { offset: 0, color: color + "41" },
@@ -34,7 +40,7 @@ export function Chart({
       chart = init(el);
     chart.setOption({
       animation: false,
-      textStyle: { fontFamily: "Inter Variable, sans-serif" },
+      textStyle: { fontFamily: "Work Sans, sans-serif" },
       ...option,
     });
     if (click) chart.on("click", (p) => click(p.dataIndex));
@@ -50,6 +56,7 @@ export function Chart({
   );
 }
 export function Spark({ data, index }: { data: number[]; index: number }) {
+  const { colors } = useChartPalette();
   const color = colors[index];
   return (
     <div className="spark">
@@ -96,6 +103,7 @@ export function Trend({
   compare: boolean;
   choose: (n: number) => void;
 }) {
+  const { colors, axis, line } = useChartPalette();
   const format = (x: number) =>
     x >= 100000
       ? "$" + +(x / 100000).toFixed(1) + "k"
@@ -123,13 +131,13 @@ export function Trend({
           boundaryGap: bar,
           axisTick: { show: false },
           axisLine: { show: false },
-          axisLabel: { margin: 15, color: "#76777f", hideOverlap: true },
+          axisLabel: { margin: 15, color: axis, hideOverlap: true },
         },
         yAxis: {
           type: "value",
           splitNumber: 4,
-          axisLabel: { formatter: format, color: "#76777f", margin: 12 },
-          splitLine: { lineStyle: { color: "#eaeaec", type: "dashed" } },
+          axisLabel: { formatter: format, color: axis, margin: 12 },
+          splitLine: { lineStyle: { color: line, type: "dashed" } },
         },
         series: [
           {
@@ -153,7 +161,7 @@ export function Trend({
                   data: prior,
                   showSymbol: false,
                   smooth: 0.31,
-                  itemStyle: { color: "#acb2be" },
+                  itemStyle: { color: axis },
                   lineStyle: { width: 2, type: "dashed" },
                 },
               ]
@@ -172,6 +180,7 @@ export function Ring({
   total: number;
   choose: (r: string) => void;
 }) {
+  const { colors } = useChartPalette();
   return (
     <div className="donut">
       <Chart

@@ -1,17 +1,17 @@
 .btn.askBtn {
-  background: #fff1e9;
-  color: #be4214;
-  border-color: #ffcfbb;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-color: var(--accent-edge);
   height: 37px;
 }
 .btn.askBtn:hover {
-  background: #ffe5d6;
+  background: var(--hover);
 }
 dialog.analyst {
   width: min(1050px, 96vw);
   max-width: 96vw;
   max-height: 95dvh;
-  color: #202127;
+  color: var(--text);
   overflow: hidden;
   text-align: left;
 }
@@ -19,7 +19,7 @@ dialog.analyst {
   display: flex;
   flex-direction: column;
   height: min(710px, 93dvh);
-  background: white;
+  background: var(--card);
 }
 .analystHeader,
 .dataset,
@@ -41,21 +41,21 @@ dialog.analyst {
 }
 .mark {
   padding: 7px;
-  color: #e9551c;
+  color: var(--accent-ink);
   border-radius: 9px;
-  background: #ffede4;
+  background: var(--accent-soft);
 }
 .dataset,
 .scope {
   font-size: 0.8rem;
-  color: #676973;
+  color: var(--quiet);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 50%;
 }
 .dataset {
-  border-left: 1px solid #ddd;
+  border-left: 1px solid var(--border);
   margin-left: 8px;
   padding-left: 15px;
 }
@@ -88,12 +88,12 @@ dialog.analyst {
 }
 .analyst p {
   margin: 8px 0 20px;
-  color: #676b76;
+  color: var(--quiet);
   font-size: 0.87rem;
   line-height: 1.55;
 }
 .output {
-  background: #fafafb;
+  background: var(--surface);
 }
 .ideas {
   display: flex;
@@ -103,22 +103,22 @@ dialog.analyst {
 }
 .ideas button,
 .reply button {
-  background: white;
-  border: 1px solid #dedfe3;
+  background: var(--card);
+  border: 1px solid var(--border);
   padding: 8px 12px;
   text-align: left;
   border-radius: 10px;
   font-size: 0.84rem;
-  color: #464953;
+  color: var(--secondary);
 }
 .ideas button:hover,
 .field:hover {
-  background: #f6f6f7;
+  background: var(--surface);
 }
 .analyst .field {
   font-size: 0.88rem;
   display: flex;
-  background: white;
+  background: var(--card);
   width: 100%;
   text-align: left;
   padding: 11px 14px;
@@ -128,25 +128,25 @@ dialog.analyst {
   white-space: normal;
 }
 .analyst button.field:hover {
-  border-color: #ffa17a;
+  border-color: var(--accent);
 }
 .field span {
   margin-left: auto;
-  color: #767882;
+  color: var(--quiet);
   font-size: 0.8rem;
 }
 .composer {
   padding: 14px 20px;
 }
 .askField {
-  background: white;
-  border: 1px solid #d5d6dd;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 13px;
   padding: 8px 8px 8px 14px;
   box-shadow: 0 2px 5px #00000008;
 }
 .askField:focus-within {
-  border-color: #fa864e;
+  border-color: var(--accent);
 }
 .askField input {
   flex: 1;
@@ -155,25 +155,25 @@ dialog.analyst {
 }
 .askField button {
   border-radius: 9px;
-  background: #212128;
+  background: var(--text);
   padding: 9px;
-  color: white;
+  color: var(--bg);
 }
 .privacy {
   margin: 10px 0 0;
   font-size: 0.765rem;
-  color: #696c75;
+  color: var(--quiet);
   gap: 6px;
 }
 .privacy button {
   margin-left: auto;
-  color: #b43e13;
+  color: var(--accent-ink);
 }
 .bubble {
   width: fit-content;
   max-width: 92%;
   margin: 0 0 18px auto;
-  background: #f1f2f4;
+  background: var(--surface);
   border-radius: 14px 14px 2px 14px;
   padding: 10px 14px;
 }
@@ -183,16 +183,16 @@ dialog.analyst {
   margin-bottom: 25px;
 }
 .reply > svg {
-  color: #f66025;
+  color: var(--accent-ink);
   margin-top: 2px;
 }
 .reply button {
   margin-top: 10px;
 }
 .reply button[aria-pressed="true"] {
-  color: #bd4115;
-  border-color: #ffc6ae;
-  background: #fff6f2;
+  color: var(--accent-ink);
+  border-color: var(--accent-edge);
+  background: var(--accent-soft);
 }
 .resultTitle {
   justify-content: space-between;
@@ -207,7 +207,7 @@ dialog.analyst {
 }
 .answerBars {
   padding: 20px 20px 2px;
-  background: white;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
@@ -225,7 +225,7 @@ dialog.analyst {
 .answerBars span {
   margin-top: 6px;
   display: block;
-  background: #f4f4f6;
+  background: var(--surface);
   border-radius: 4px;
 }
 .answerBars i {
@@ -237,9 +237,10 @@ dialog.analyst {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 0.81rem;
-  background: #22242b;
+  background: var(--surface);
+  font-family: "JetBrains Mono", monospace;
   padding: 16px;
-  color: #fafafa;
+  color: var(--text);
   border-radius: 9px;
   line-height: 1.65;
   margin: 12px 0;
@@ -252,7 +253,7 @@ dialog.analyst {
 .analyst td {
   text-align: left;
   padding: 11px;
-  background: white;
+  background: var(--card);
   cursor: default;
 }
 .review {
@@ -303,7 +304,7 @@ dialog.analyst {
     order: 3;
     position: sticky;
     bottom: 0;
-    background: white;
+    background: var(--card);
     border-top: 1px solid var(--border);
     padding: 10px 13px;
   }

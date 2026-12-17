@@ -15,7 +15,7 @@ import {
   Check,
   SlidersHorizontal,
 } from "lucide-react";
-import { Chart, colors } from "./Charts";
+import { Chart, useChartPalette } from "./Charts";
 import {
   initial,
   operations,
@@ -78,6 +78,7 @@ function Visual({
   demo?: boolean;
   filter: (v: string) => void;
 }) {
+  const { colors, axis, line: gridLine } = useChartPalette();
   const money = demo && item.plan.metric === 0 && item.plan.op !== "distinct";
   const values = list.map((r) => r.amount);
   if (!list.length || !list[0].rows)
@@ -126,7 +127,7 @@ function Visual({
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: {
-              color: "#656875",
+              color: axis,
               width: 85,
               overflow: "truncate",
               hideOverlap: true,
@@ -137,13 +138,13 @@ function Visual({
             type: "value",
             splitNumber: 4,
             axisLabel: {
-              color: "#737682",
+              color: axis,
               formatter: (n: number) =>
                 new Intl.NumberFormat("en-US", { notation: "compact" }).format(
                   n,
                 ),
             },
-            splitLine: { lineStyle: { color: "#e8e9ec", type: "dashed" } },
+            splitLine: { lineStyle: { color: gridLine, type: "dashed" } },
           },
           series: [
             {

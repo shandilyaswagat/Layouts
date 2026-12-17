@@ -15,7 +15,7 @@
 }
 .boardTools > svg,
 .generate > svg {
-  color: #f66526;
+  color: var(--accent-ink);
 }
 .boardName {
   min-width: 135px;
@@ -29,14 +29,14 @@
 }
 .boardName:hover,
 .boardName:focus {
-  background: #fff;
-  border-color: #dfe0e5;
+  background: var(--card);
+  border-color: var(--border);
 }
 .studio .subnote,
 .tileFoot,
 .toolbar span,
 .studio [role="status"] {
-  color: #6b6f77;
+  color: var(--quiet);
   font-size: 0.79rem;
   line-height: 1.6;
 }
@@ -46,9 +46,9 @@
 .generate {
   margin-top: 19px;
   padding: 9px 11px 9px 15px;
-  background: white;
+  background: var(--card);
   border-radius: 12px;
-  border: 1px solid #dcdde2;
+  border: 1px solid var(--border);
   box-shadow: 0 2px 8px #00000006;
 }
 .generate input {
@@ -57,7 +57,7 @@
   min-width: 100px;
 }
 .generate:focus-within {
-  border-color: #f98048;
+  border-color: var(--accent);
 }
 .studio pre {
   max-height: 160px;
@@ -68,7 +68,7 @@
 }
 .studio [role="status"] {
   margin: 6px 0 13px;
-  color: #aa421a;
+  color: var(--accent-ink);
 }
 .tiles {
   display: grid;
@@ -85,7 +85,7 @@
   gap: 4px;
 }
 .tileHead span {
-  color: #a8aab0;
+  color: var(--quiet);
   cursor: grab;
 }
 .tileHead h2 {
@@ -98,12 +98,12 @@
 .tileHead button,
 .tileFoot button {
   padding: 4px;
-  color: #686d76;
+  color: var(--quiet);
   border-radius: 5px;
 }
 .tileHead button:hover,
 .tileFoot button:hover {
-  background: #f4f4f5;
+  background: var(--surface);
 }
 .tileHead button svg,
 .tileFoot button svg {
@@ -142,7 +142,7 @@
   display: grid;
   gap: 4px;
   font-size: 0.84rem;
-  color: #50535c;
+  color: var(--secondary);
 }
 .personal .tileEdit select {
   max-width: 100%;
@@ -191,6 +191,7 @@
     min-width: 80%;
   }
   .demoStart {
+    max-width: 100%;
     white-space: normal;
     height: auto;
     min-height: 40px;

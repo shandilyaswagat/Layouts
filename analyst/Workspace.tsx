@@ -1,3 +1,4 @@
+import { Brand, ThemeButton } from "./Identity";
 import { Board } from "./Board";
 import { select } from "./data";
 import { Analyst } from "./AskAnalyst";
@@ -323,21 +324,18 @@ export function Workspace({ back }: { back: () => void }) {
   return (
     <div className="personal">
       <header>
-        {import.meta.env.BASE_URL === "/analyst/" && (
-          <a className="btn" href="/">
-            Layoutss
-          </a>
-        )}
+        <Brand />
         <button className="btn" onClick={back}>
           <LayoutDashboard />
           Sample Store
         </button>
         <div className="crumb">
-          <span>Workspace</span>
+          <span>TheAnalyst</span>
           <ChevronRight />
           My data
         </div>
         <div className="ml-auto truncate">{user?.user}</div>
+        <ThemeButton />
         {user?.login && (
           <button
             className="btn dark"
@@ -437,7 +435,7 @@ export function Workspace({ back }: { back: () => void }) {
             {!saved && (
               <button className="btn demoStart" onClick={() => demo()}>
                 <LayoutDashboard />
-                Try the dashboard builder with sample data
+                Build a sample dashboard
               </button>
             )}
             <article>
@@ -741,7 +739,7 @@ export function Workspace({ back }: { back: () => void }) {
                       <i
                         style={{
                           width: (Math.abs(amount || 0) / max) * 100 + "%",
-                          background: (amount ?? 0) < 0 ? "#8866eb" : "#fa682a",
+                          background: (amount ?? 0) < 0 ? "var(--bad)" : "var(--accent)",
                         }}
                       />
                     </div>

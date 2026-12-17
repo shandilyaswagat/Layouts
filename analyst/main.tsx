@@ -31,7 +31,6 @@ import {
   Menu,
   Check,
 } from "lucide-react";
-import "@fontsource-variable/inter/index.css";
 import "./styles.css";
 import {
   months,
@@ -43,8 +42,8 @@ import {
   displayDate,
   type Order,
 } from "./data.ts";
-import { colors, Ring, Spark, Trend } from "./Charts";
-import logo from "./logo.svg";
+import { useChartPalette, Ring, Spark, Trend } from "./Charts";
+import { Brand, ThemeButton } from "./Identity";
 
 const nav = ["Overview", "Orders", "Products", "Customers"];
 const icons = [LayoutDashboard, ShoppingBag, Package, Users];
@@ -95,6 +94,7 @@ function Modal({
   );
 }
 function App() {
+  const { colors } = useChartPalette();
   const [personal, switchTo] = useState(
     ["#data", "#studio"].includes(location.hash) ||
       location.search === "?workspace=1" ||
@@ -255,16 +255,7 @@ function App() {
         />
       )}
       <aside>
-        <button
-          className="brand"
-          onClick={() => {
-            go(0);
-            filter(-1, "");
-          }}
-        >
-          <img width="30" src={logo} />
-          TheAnalyst
-        </button>
+        <Brand />
         <button className="workspace" onClick={enter}>
           <span>
             <Store />
@@ -272,12 +263,6 @@ function App() {
           Sample Store
           <ChevronsUpDown className="ml-auto" />
         </button>
-        {import.meta.env.BASE_URL === "/analyst/" && (
-          <a className="nav" href="/">
-            <ChevronLeft />
-            Back to Layoutss
-          </a>
-        )}
         <small>Workspace</small>
         <button
           className="nav"
@@ -298,6 +283,7 @@ function App() {
           return (
             <button
               key={n}
+              aria-current={page === i ? "page" : undefined}
               className={"nav " + (page === i ? "active" : "")}
               onClick={() => go(i)}
             >
@@ -369,21 +355,23 @@ function App() {
             <Menu />
           </button>
           <div className="crumb">
-            <span>Dashboards</span>
+            <span>TheAnalyst</span>
             <ChevronRight />
             {nav[page]}
           </div>
+          <ThemeButton />
           <button
-            className="btn importBtn ml-auto"
+            className="btn importBtn"
             aria-label="Import file"
+            title="Import file"
             onClick={enter}
           >
             <Plus />
             <span>Import file</span>
           </button>
-          <button className="btn" onClick={download}>
+          <button className="btn export-btn" aria-label="Export CSV" title="Export CSV" onClick={download}>
             <Download />
-            Export CSV
+            <span>Export CSV</span>
           </button>
           <button
             className="btn dark"
