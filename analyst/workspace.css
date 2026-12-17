@@ -1,0 +1,181 @@
+.personal {
+  min-height: 100dvh;
+  background: #fafafa;
+}
+.personal header,
+.personal article {
+  background: white;
+}
+.personal section {
+  max-width: 1180px;
+  padding-top: 44px;
+}
+.personal select {
+  position: static;
+  opacity: 1;
+  width: auto;
+  max-width: 200px;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='none' stroke='%23555' d='m3 5 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
+  appearance: none;
+  color: #25262a;
+}
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 16px;
+  gap: 10px;
+  background: #fff;
+  border: 1.5px dashed #c9cbd0;
+  border-radius: 14px;
+}
+.dropzone > span {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  width: 58px;
+  height: 58px;
+  background: #ffede5;
+  color: #ec5821;
+  margin-bottom: 8px;
+}
+.dropzone > span svg {
+  width: 30px;
+  height: 30px;
+}
+.dropzone h2 {
+  font-size: 1.25rem;
+}
+.dropzone:hover {
+  background: #fffaf7;
+  border-color: #f67b43;
+}
+.dropzone b {
+  margin-top: 14px;
+}
+.personal p,
+.savedRow > span,
+.controls label {
+  color: #666b75;
+  font-size: 0.875rem;
+}
+.personal .quiet {
+  margin: 10px 0 18px;
+}
+.personal [role="alert"],
+.bad {
+  color: #a52b11;
+  background: #fff0e8;
+  padding: 10px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.savedRow,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-top: 1px solid #eee;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.controls {
+  flex-wrap: wrap;
+}
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.controls input {
+  width: min(235px, 100%);
+}
+.savedRow > span {
+  white-space: nowrap;
+}
+.gridScroll {
+  overflow: auto;
+  max-height: 550px;
+}
+.personal td,
+.personal th {
+  text-align: left;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 12px;
+  cursor: default;
+}
+.personal td {
+  font-weight: 400;
+}
+.personal th select {
+  display: block;
+  margin: 7px 0;
+  min-width: 115px;
+}
+.personal th {
+  position: sticky;
+  top: 0;
+}
+.bars {
+  border-top: 1px solid #eee;
+  margin-top: 22px;
+  padding: 20px 0 8px;
+  overflow-wrap: anywhere;
+}
+.barRow {
+  display: grid;
+  grid-template-columns: 20% 1fr minmax(70px, 18%);
+  gap: 15px;
+  margin-top: 13px;
+  align-items: center;
+}
+.barRow i {
+  display: block;
+  height: 18px;
+  border-radius: 0 5px 5px 0;
+}
+.barRow b {
+  font-weight: 550;
+  text-align: right;
+}
+.importBtn {
+  background: #fff5f0;
+  color: #bf4719;
+  border-color: #ffd6c2;
+}
+@media (max-width: 720px) {
+  .personal section {
+    padding-top: 25px;
+  }
+  .personal .crumb,
+  .personal header .truncate,
+  .importBtn span {
+    display: none;
+  }
+  .personal header {
+    justify-content: space-between;
+  }
+  .personal .subtitle {
+    font-size: 0.77rem;
+  }
+  .barRow {
+    font-size: 0.8rem;
+    gap: 8px;
+    grid-template-columns: 28% 1fr 24%;
+  }
+  .personal .controls p {
+    font-size: 0.8rem;
+  }
+  .personal h1 {
+    max-width: 78vw;
+  }
+}

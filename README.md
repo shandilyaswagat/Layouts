@@ -17,15 +17,26 @@ npm install
 npm run dev
 ```
 
-Opens on <http://localhost:5173>.
+Opens on <http://localhost:5173>. Use Node 24 and npm. Installation also installs the locked dependencies in `analyst/` so each app can use its own version of React.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Typecheck, build, then prerender every route to `dist/` |
 | `npm run preview` | Serve the built output locally |
+| `npm test` | Run the calculation, import and dashboard tests |
+| `npm run dev:analyst` | Run TheAnalyst with hot reload at the printed URL under `/analyst/` |
+| `npm run build:analyst` | Refresh the dashboard app served by the root dev server |
 
-No environment variables, no database, no API keys. The whole thing is static.
+Both apps run as static files without credentials.
+
+## TheAnalyst
+
+Open **TheAnalyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The main site builds first, then the analytics build writes its own HTML, scripts and DuckDB worker into `dist/analyst/`. Keep the Vercel project root and output directory unchanged.
+
+The spreadsheet stays in the browser. Saved dashboards retain column names, types and chart settings in local storage for the current browser profile and origin. Reattach the file to refresh an imported dashboard. Anyone using that browser profile can see those settings. Account sync is inactive. Questions and dashboard prompts use the local parser.
+
+To verify a branch preview, open the site and follow the header link, refresh the dashboard, import a spreadsheet, save a dashboard, reopen it from My data, then return to Layoutss. Check the mobile dock and existing layout detail pages too.
 
 ---
 

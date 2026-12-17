@@ -7,9 +7,14 @@
   "author": "Swagat Shandilya",
   "type": "module",
   "scripts": {
+    "postinstall": "npm --prefix analyst ci --include=dev --no-fund --no-audit",
+    "predev": "npm run build:analyst",
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist/server && node scripts/prerender.mjs",
-    "preview": "vite preview"
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist/server && node scripts/prerender.mjs && npm run build:analyst",
+    "preview": "vite preview",
+    "build:analyst": "npm --prefix analyst run build",
+    "dev:analyst": "npm --prefix analyst run dev",
+    "test": "npm --prefix analyst test"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -19,6 +24,7 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "sirv": "^3.0.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.7"
   }

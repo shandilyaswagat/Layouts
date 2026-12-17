@@ -1,0 +1,325 @@
+.btn.askBtn {
+  background: #fff1e9;
+  color: #be4214;
+  border-color: #ffcfbb;
+  height: 37px;
+}
+.btn.askBtn:hover {
+  background: #ffe5d6;
+}
+dialog.analyst {
+  width: min(1050px, 96vw);
+  max-width: 96vw;
+  max-height: 95dvh;
+  color: #202127;
+  overflow: hidden;
+  text-align: left;
+}
+.analystBody {
+  display: flex;
+  flex-direction: column;
+  height: min(710px, 93dvh);
+  background: white;
+}
+.analystHeader,
+.dataset,
+.mark,
+.resultTitle,
+.field,
+.askField,
+.privacy,
+.reply,
+.reply button,
+.scope {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.analystHeader {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.mark {
+  padding: 7px;
+  color: #e9551c;
+  border-radius: 9px;
+  background: #ffede4;
+}
+.dataset,
+.scope {
+  font-size: 0.8rem;
+  color: #676973;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50%;
+}
+.dataset {
+  border-left: 1px solid #ddd;
+  margin-left: 8px;
+  padding-left: 15px;
+}
+.scope {
+  display: none;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(340px, 40%) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.talk {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  min-height: 0;
+}
+.thread,
+.output {
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 25px;
+}
+.thread {
+  flex: 1;
+}
+.analyst h2 {
+  font-size: 1.08rem;
+}
+.analyst p {
+  margin: 8px 0 20px;
+  color: #676b76;
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+.output {
+  background: #fafafb;
+}
+.ideas {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.ideas button,
+.reply button {
+  background: white;
+  border: 1px solid #dedfe3;
+  padding: 8px 12px;
+  text-align: left;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: #464953;
+}
+.ideas button:hover,
+.field:hover {
+  background: #f6f6f7;
+}
+.analyst .field {
+  font-size: 0.88rem;
+  display: flex;
+  background: white;
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  white-space: normal;
+}
+.analyst button.field:hover {
+  border-color: #ffa17a;
+}
+.field span {
+  margin-left: auto;
+  color: #767882;
+  font-size: 0.8rem;
+}
+.composer {
+  padding: 14px 20px;
+}
+.askField {
+  background: white;
+  border: 1px solid #d5d6dd;
+  border-radius: 13px;
+  padding: 8px 8px 8px 14px;
+  box-shadow: 0 2px 5px #00000008;
+}
+.askField:focus-within {
+  border-color: #fa864e;
+}
+.askField input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.askField button {
+  border-radius: 9px;
+  background: #212128;
+  padding: 9px;
+  color: white;
+}
+.privacy {
+  margin: 10px 0 0;
+  font-size: 0.765rem;
+  color: #696c75;
+  gap: 6px;
+}
+.privacy button {
+  margin-left: auto;
+  color: #b43e13;
+}
+.bubble {
+  width: fit-content;
+  max-width: 92%;
+  margin: 0 0 18px auto;
+  background: #f1f2f4;
+  border-radius: 14px 14px 2px 14px;
+  padding: 10px 14px;
+}
+.reply {
+  align-items: flex-start;
+  line-height: 1.55;
+  margin-bottom: 25px;
+}
+.reply > svg {
+  color: #f66025;
+  margin-top: 2px;
+}
+.reply button {
+  margin-top: 10px;
+}
+.reply button[aria-pressed="true"] {
+  color: #bd4115;
+  border-color: #ffc6ae;
+  background: #fff6f2;
+}
+.resultTitle {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.answer {
+  display: block;
+  margin-top: 30px;
+  font-size: 2.35rem;
+  letter-spacing: -0.05em;
+  font-weight: 620;
+}
+.answerBars {
+  padding: 20px 20px 2px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.answerBars > div {
+  margin-bottom: 20px;
+}
+.answerBars > div > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.answerBars b {
+  font-weight: 570;
+}
+.answerBars span {
+  margin-top: 6px;
+  display: block;
+  background: #f4f4f6;
+  border-radius: 4px;
+}
+.answerBars i {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+}
+.analyst pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.81rem;
+  background: #22242b;
+  padding: 16px;
+  color: #fafafa;
+  border-radius: 9px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.analyst h3 {
+  font-weight: 600;
+  margin: 20px 0 10px;
+}
+.analyst th,
+.analyst td {
+  text-align: left;
+  padding: 11px;
+  background: white;
+  cursor: default;
+}
+.review {
+  max-height: 32dvh;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.review button {
+  display: inline-flex;
+  margin: 8px 5px 0 0;
+}
+@media (max-width: 780px) {
+  .analystHeader {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .dataset {
+    display: none;
+  }
+  .scope {
+    display: flex;
+    max-width: 100%;
+    margin-bottom: 8px;
+    white-space: normal;
+  }
+  .split {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .talk {
+    display: contents;
+  }
+  .thread,
+  .output {
+    padding: 16px;
+    overflow: visible;
+    flex: none;
+  }
+  .thread {
+    order: 1;
+  }
+  .output {
+    order: 2;
+    flex: 1;
+  }
+  .composer {
+    order: 3;
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 10px 13px;
+  }
+  .ideas {
+    margin-top: 7px;
+  }
+  .reply {
+    margin-bottom: 10px;
+  }
+  .analyst h2 {
+    font-size: 1rem;
+  }
+  .analyst .btn {
+    font-size: 0.8rem;
+  }
+  .analystHeader .btn {
+    padding: 0 7px;
+  }
+}

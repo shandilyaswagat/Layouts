@@ -31,6 +31,7 @@ export function Header({ navigate, flash, onSignIn }: Props) {
         <nav className="header-nav">
           <Link to="/" navigate={navigate}>Home</Link>
           <Link to="/layouts" navigate={navigate}>Layouts</Link>
+          <a href="/analyst">TheAnalyst</a>
           <Link to="/ai-assist" navigate={navigate}>AI assist</Link>
           <Link to="/about" navigate={navigate}>About</Link>
         </nav>

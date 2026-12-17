@@ -869,7 +869,11 @@ button {
   color: var(--muted);
 }
 .footer-inner a { color: inherit; }
-.footer-links { display: flex; gap: 22px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+@media (min-width: 761px) and (max-width: 900px) {
+  .header-nav { gap: 14px; white-space: nowrap; }
+  .header-inner { gap: 10px; }
+}
 
 /* ---------- modal ---------- */
 

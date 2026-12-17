@@ -1,0 +1,793 @@
+import { Analyst } from "./AskAnalyst";
+import { Workspace } from "./Workspace";
+import { useState, useEffect, useRef, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  PanelLeft,
+  ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  CalendarDays,
+  Globe2,
+  Download,
+  Bookmark,
+  LayoutDashboard,
+  ShoppingBag,
+  Users,
+  Package,
+  Store,
+  Plus,
+  BookOpen,
+  ArrowUpRight,
+  ArrowDownRight,
+  ChartNoAxesCombined,
+  ChartColumn,
+  Search,
+  X,
+  ArrowUpDown,
+  FileSpreadsheet,
+  Info,
+  ChevronsUpDown,
+  Menu,
+  Check,
+} from "lucide-react";
+import "@fontsource-variable/inter/index.css";
+import "./styles.css";
+import {
+  months,
+  regions,
+  metrics,
+  money,
+  series,
+  select,
+  displayDate,
+  type Order,
+} from "./data.ts";
+import { colors, Ring, Spark, Trend } from "./Charts";
+import logo from "./logo.svg";
+
+const nav = ["Overview", "Orders", "Products", "Customers"];
+const icons = [LayoutDashboard, ShoppingBag, Package, Users];
+const period = (m: number) => (m < 0 ? "Full year 2026" : months[m] + " 2026");
+type View = { name: string; region: string; month: number };
+const key = "theanalyst.views.v1";
+function loadViews(): View[] {
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return [
+    { name: "December sales", month: 11, region: "" },
+    { name: "Europe sales", month: -1, region: "Europe" },
+  ];
+}
+function Modal({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2>{title}</h2>
+          <button aria-label="Close" onClick={close}>
+            <X />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function App() {
+  const [personal, switchTo] = useState(
+    ["#data", "#studio"].includes(location.hash) ||
+      location.search === "?workspace=1" ||
+      location.hash.includes("access_token="),
+  );
+  useEffect(() => {
+    const handle = () => {
+      switchTo(["#data", "#studio"].includes(location.hash));
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", handle);
+    return () => window.removeEventListener("hashchange", handle);
+  }, []);
+  function enter() {
+    menu(false);
+    location.hash = "data";
+  }
+
+  const [page, navigate] = useState(0),
+    [month, setMonth] = useState(-1),
+    [region, setRegion] = useState("");
+  const [collapsed, toggle] = useState(false),
+    [mobile, menu] = useState(false);
+  const [bar, setBar] = useState(false),
+    [compare, setCompare] = useState(true);
+  const [modal, open] = useState(""),
+    [order, inspect] = useState<Order>(),
+    [views, save] = useState(loadViews),
+    [error, warn] = useState("");
+  const [query, search] = useState(""),
+    [sort, sortBy] = useState(""),
+    [asc, direction] = useState(false),
+    [offset, paginate] = useState(0);
+  function reset() {
+    search("");
+    paginate(0);
+    sortBy("");
+    direction(false);
+    menu(false);
+  }
+  function go(i: number) {
+    reset();
+    navigate(i);
+    window.scrollTo(0, 0);
+  }
+  function filter(m: number, r: string) {
+    setMonth(m);
+    setRegion(r);
+    reset();
+  }
+  function persist(list: View[]) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
+      save(list);
+      open("");
+    } catch {
+      warn("Enable browser storage to save views.");
+    }
+  }
+  const rows = select(month, region),
+    prior = select(month, region, 2025);
+  const totals = metrics(rows),
+    prev = metrics(prior),
+    points = series(rows, month);
+  const breakdown = regions.map(
+    (r) => metrics(rows.filter((x) => x.region === r))[0],
+  );
+  const group = page === 2 ? "product" : page === 3 ? "customer" : null;
+  const match = rows.filter((o) =>
+    Object.values({
+      ...o,
+      id: "#" + o.id,
+      date: displayDate(o.date),
+      cents: money(o.cents),
+    })
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const groups = group
+    ? Object.entries(Object.groupBy(match, (o) => o[group])).map(
+        ([name, list]) => ({ name, stats: metrics(list!) }),
+      )
+    : [];
+  type Group = (typeof groups)[number];
+  const headers = group
+    ? [
+        page === 2 ? "Product" : "Customer",
+        "Orders",
+        "Avg. order value",
+        "Total sales",
+      ]
+    : ["Order ID", "Date", "Customer", "Product", "Region", "Amount"];
+  function values(o: Order | Group) {
+    if ("stats" in o) return [o.name, o.stats[1], o.stats[2], o.stats[0]];
+    return [o.id, o.date, o.customer, o.product, o.region, o.cents];
+  }
+  const list: (Order | Group)[] = group ? groups : match;
+  const col = sort ? headers.indexOf(sort) : group ? 3 : 0;
+  list.sort((a, b) => {
+    const x = values(a)[col],
+      y = values(b)[col];
+    return (x === y ? 0 : x > y ? 1 : -1) * (asc ? 1 : -1);
+  });
+  const size = page ? 12 : 6;
+  function download() {
+    const csv = [
+      headers,
+      ...list.map((o) =>
+        values(o).map((v, i) =>
+          i === headers.length - 1 || (group && i === 2)
+            ? (Number(v) / 100).toFixed(2)
+            : v,
+        ),
+      ),
+    ]
+      .map((row) => row.map((v) => JSON.stringify(v)).join(","))
+      .join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download =
+      "TheAnalyst-" +
+      nav[page] +
+      "-" +
+      period(month) +
+      (region ? "-" + region : "") +
+      ".csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const close = () => {
+    open("");
+    inspect(undefined);
+    warn("");
+  };
+  function saveDialog() {
+    warn("");
+    open("Save view");
+    menu(false);
+  }
+  if (personal)
+    return (
+      <Workspace
+        back={() => {
+          history.replaceState(null, "", location.pathname);
+          switchTo(false);
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  return (
+    <div className={(collapsed ? "collapsed " : "") + (mobile ? "mobile" : "")}>
+      {mobile && (
+        <button
+          className="shade"
+          aria-label="Close menu"
+          onClick={() => menu(false)}
+        />
+      )}
+      <aside>
+        <button
+          className="brand"
+          onClick={() => {
+            go(0);
+            filter(-1, "");
+          }}
+        >
+          <img width="30" src={logo} />
+          TheAnalyst
+        </button>
+        <button className="workspace" onClick={enter}>
+          <span>
+            <Store />
+          </span>
+          Sample Store
+          <ChevronsUpDown className="ml-auto" />
+        </button>
+        {import.meta.env.BASE_URL === "/analyst/" && (
+          <a className="nav" href="/">
+            <ChevronLeft />
+            Back to Layoutss
+          </a>
+        )}
+        <small>Workspace</small>
+        <button
+          className="nav"
+          onClick={() => {
+            menu(false);
+            location.hash = "studio";
+          }}
+        >
+          <LayoutDashboard />
+          Dashboard builder
+        </button>
+        <button className="nav" onClick={enter}>
+          <FileSpreadsheet />
+          My data
+        </button>
+        {nav.map((n, i) => {
+          const Icon = icons[i];
+          return (
+            <button
+              key={n}
+              className={"nav " + (page === i ? "active" : "")}
+              onClick={() => go(i)}
+            >
+              <Icon />
+              {n}
+            </button>
+          );
+        })}
+        <small>
+          Saved views
+          <button aria-label="Save current view" onClick={saveDialog}>
+            <Plus />
+          </button>
+        </small>
+        <div className="overflow-auto">
+          {views.map((v, i) => (
+            <div key={i} className="saved">
+              <button
+                className="nav"
+                onClick={() => {
+                  go(0);
+                  filter(v.month, v.region);
+                }}
+              >
+                <Bookmark />
+                <span className="truncate">{v.name}</span>
+              </button>
+              <button
+                className="remove"
+                aria-label={"Remove " + v.name}
+                onClick={() => {
+                  warn("");
+                  open("Remove " + i);
+                }}
+              >
+                <X />
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="mt-auto pt-5">
+          <button className="nav" onClick={() => open("Dashboard guide")}>
+            <BookOpen />
+            Dashboard guide
+          </button>
+          <button className="profile" onClick={() => open("Sample Store")}>
+            <b>G</b>
+            <div>
+              Guest user<span>Demo workspace</span>
+            </div>
+            <Info className="ml-auto" />
+          </button>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <button
+            className="desktop"
+            aria-label="Toggle sidebar"
+            onClick={() => toggle(!collapsed)}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            className="smallMenu"
+            aria-label="Menu"
+            onClick={() => menu(true)}
+          >
+            <Menu />
+          </button>
+          <div className="crumb">
+            <span>Dashboards</span>
+            <ChevronRight />
+            {nav[page]}
+          </div>
+          <button
+            className="btn importBtn ml-auto"
+            aria-label="Import file"
+            onClick={enter}
+          >
+            <Plus />
+            <span>Import file</span>
+          </button>
+          <button className="btn" onClick={download}>
+            <Download />
+            Export CSV
+          </button>
+          <button
+            className="btn dark"
+            onClick={() => {
+              menu(false);
+              location.hash = "studio";
+            }}
+          >
+            <LayoutDashboard />
+            Build dashboard
+          </button>
+        </header>
+        <section>
+          <div className="heading">
+            <div>
+              <h1>{page ? nav[page] : "Sales overview"}</h1>
+              <div className="subtitle">
+                <FileSpreadsheet />
+                Sample data <span>·</span>{" "}
+                {month < 0 ? "Jan – Dec 2026" : period(month)}
+              </div>
+            </div>
+            <div className="filters">
+              <Analyst
+                sample
+                source={period(month) + " · " + (region || "All regions")}
+                columns={[
+                  { name: "Sales", type: "Number" },
+                  { name: "Region", type: "Text" },
+                  { name: "Product", type: "Text" },
+                  { name: "Customer", type: "Text" },
+                  { name: "Date", type: "Date" },
+                  { name: "Order ID", type: "Text" },
+                ]}
+                rows={rows.map((r) => [
+                  (r.cents / 100).toFixed(2),
+                  r.region,
+                  r.product,
+                  r.customer,
+                  r.date,
+                  String(r.id),
+                ])}
+              />
+              {(month >= 0 || region) && (
+                <button className="reset" onClick={() => filter(-1, "")}>
+                  Reset
+                </button>
+              )}
+              <label className="btn">
+                <CalendarDays />
+                {period(month)}
+                <ChevronDown />
+                <select
+                  aria-label="Month"
+                  value={month}
+                  onChange={(e) => filter(+e.target.value, region)}
+                >
+                  <option value={-1}>{period(-1)}</option>
+                  {months.map((m, i) => (
+                    <option value={i} key={m}>
+                      {period(i)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="btn">
+                <Globe2 />
+                {region || "All regions"}
+                <ChevronDown />
+                <select
+                  aria-label="Region"
+                  value={region}
+                  onChange={(e) => filter(month, e.target.value)}
+                >
+                  <option value="">All regions</option>
+                  {regions.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+          {!page && (
+            <>
+              <div className="metrics">
+                {["Total sales", "Total orders", "Average order value"].map(
+                  (name, i) => {
+                    const delta = prev[i]
+                      ? (totals[i] / prev[i] - 1) * 100
+                      : null;
+                    return (
+                      <article key={name}>
+                        <div className="metricTitle">
+                          {name}
+                          <button
+                            aria-label={"Explain " + name}
+                            onClick={() => open(name)}
+                          >
+                            <Info />
+                          </button>
+                        </div>
+                        <strong>
+                          {i === 1
+                            ? totals[i].toLocaleString("en-US")
+                            : money(totals[i])}
+                        </strong>
+                        <div className="delta">
+                          {delta === null ? (
+                            "No prior orders"
+                          ) : (
+                            <>
+                              <b className={delta < 0 ? "negative" : ""}>
+                                {delta < 0 ? (
+                                  <ArrowDownRight />
+                                ) : (
+                                  <ArrowUpRight />
+                                )}
+                                {Math.abs(delta).toFixed(1)}%
+                              </b>
+                              vs. 2025
+                            </>
+                          )}
+                        </div>
+                        <Spark index={i} data={points.map((p) => p[i])} />
+                      </article>
+                    );
+                  },
+                )}
+              </div>
+              <div className="graphs">
+                <article>
+                  <div className="flex items-center justify-between">
+                    <h2>Sales over time</h2>
+                    <div className="switch">
+                      <button
+                        aria-label="Line chart"
+                        aria-pressed={!bar}
+                        onClick={() => setBar(false)}
+                      >
+                        <ChartNoAxesCombined />
+                      </button>
+                      <button
+                        aria-label="Bar chart"
+                        aria-pressed={bar}
+                        onClick={() => setBar(true)}
+                      >
+                        <ChartColumn />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="legend">
+                    <span />
+                    2026
+                    <button
+                      aria-pressed={compare}
+                      onClick={() => setCompare(!compare)}
+                    >
+                      <i />
+                      2025
+                    </button>
+                  </div>
+                  <div className="trend">
+                    <Trend
+                      current={points.map((p) => p[0])}
+                      prior={series(prior, month).map((p) => p[0])}
+                      compare={compare}
+                      month={month}
+                      bar={bar}
+                      choose={(m) => filter(m, region)}
+                    />
+                  </div>
+                </article>
+                <article className="regional">
+                  <h2>Sales by region</h2>
+                  <Ring
+                    total={totals[0]}
+                    values={breakdown}
+                    choose={(r) => filter(month, region ? "" : r)}
+                  />
+                  {regions.map((r, i) => (
+                    <button
+                      className="region"
+                      key={r}
+                      onClick={() => filter(month, r === region ? "" : r)}
+                    >
+                      <i style={{ background: colors[i] }} />
+                      {r}
+                      <b>{money(breakdown[i])}</b>
+                      <span>
+                        {totals[0]
+                          ? ((breakdown[i] / totals[0]) * 100).toFixed(1)
+                          : 0}
+                        %
+                      </span>
+                    </button>
+                  ))}
+                </article>
+              </div>
+            </>
+          )}
+          <article className="orderTable">
+            <div className="tools">
+              <h2>
+                {page ? "All " + nav[page].toLowerCase() : "Recent orders"}{" "}
+                <span>{list.length.toLocaleString("en-US")}</span>
+              </h2>
+              <label className="find">
+                <Search />
+                <input
+                  aria-label="Search orders"
+                  placeholder="Search orders..."
+                  value={query}
+                  onChange={(e) => {
+                    search(e.target.value);
+                    paginate(0);
+                  }}
+                />
+              </label>
+              {!page && (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    go(1);
+                    search(query);
+                  }}
+                >
+                  View all
+                  <ChevronRight />
+                </button>
+              )}
+            </div>
+            <div className="overflow-auto">
+              <table>
+                <thead>
+                  <tr>
+                    {headers.map((h) => (
+                      <th key={h}>
+                        <button
+                          onClick={() => {
+                            direction(sort === h ? !asc : true);
+                            sortBy(h);
+                            paginate(0);
+                          }}
+                        >
+                          {h}
+                          {sort === h ? asc ? " ↑" : " ↓" : <ArrowUpDown />}
+                        </button>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.slice(offset, offset + size).map((o) => {
+                    const action = () => {
+                      if ("stats" in o) {
+                        go(1);
+                        search(o.name);
+                      } else inspect(o);
+                    };
+                    return (
+                      <tr key={"stats" in o ? o.name : o.id} onClick={action}>
+                        {"stats" in o ? (
+                          <>
+                            <td>
+                              <button>{o.name}</button>
+                            </td>
+                            <td>{o.stats[1]}</td>
+                            <td>{money(o.stats[2])}</td>
+                            <td>{money(o.stats[0])}</td>
+                          </>
+                        ) : (
+                          <>
+                            <td>
+                              <button>#{o.id}</button>
+                            </td>
+                            <td>{displayDate(o.date)}</td>
+                            <td>
+                              <span
+                                className={
+                                  "avatar a" + (o.customer.charCodeAt(0) % 4)
+                                }
+                              >
+                                {o.customer.split(" ").map((x) => x[0])}
+                              </span>
+                              {o.customer}
+                            </td>
+                            <td>{o.product}</td>
+                            <td>{o.region}</td>
+                            <td>{money(o.cents)}</td>
+                          </>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {!list.length && (
+              <p className="text-center p-6">
+                No matching orders. Try a different search or filter.
+              </p>
+            )}
+            <footer>
+              {list.length ? offset + 1 : 0}–
+              {Math.min(offset + size, list.length)} of {list.length}
+              <button
+                className="btn ml-auto"
+                disabled={!offset}
+                aria-label="Previous page"
+                onClick={() => paginate(offset - size)}
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                className="btn"
+                disabled={offset + size >= list.length}
+                aria-label="Next page"
+                onClick={() => paginate(offset + size)}
+              >
+                <ChevronRight />
+              </button>
+            </footer>
+          </article>
+        </section>
+      </main>
+      {order && (
+        <Modal title={"Order #" + order.id} close={close}>
+          {[
+            displayDate(order.date),
+            order.customer,
+            order.product,
+            order.region,
+            money(order.cents),
+          ].map((value, i) => (
+            <p key={i} className="detail">
+              {headersDetail[i]}
+              <b>{value}</b>
+            </p>
+          ))}
+        </Modal>
+      )}
+      {modal && (
+        <Modal
+          title={modal.startsWith("Remove") ? "Remove saved view?" : modal}
+          close={close}
+        >
+          {modal === "Save view" ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const name = String(
+                  new FormData(e.currentTarget).get("name"),
+                ).trim();
+                if (!name || views.some((v) => v.name === name))
+                  return warn("Choose a unique name.");
+                persist([...views, { name, region, month }]);
+              }}
+            >
+              <p>
+                Save overview filters on this browser for {period(month)} ·{" "}
+                {region || "All regions"}.
+              </p>
+              <input
+                className="btn w-full my-4"
+                autoFocus
+                name="name"
+                maxLength={40}
+                required
+                placeholder="View name"
+              />
+              <button className="btn dark">
+                <Check />
+                Save view
+              </button>
+            </form>
+          ) : modal.startsWith("Remove") ? (
+            <button
+              className="btn dark"
+              onClick={() =>
+                persist(views.filter((_, i) => i !== Number(modal.slice(7))))
+              }
+            >
+              Remove view
+            </button>
+          ) : (
+            <p>{help[modal]}</p>
+          )}
+          {error && <p>{error}</p>}
+        </Modal>
+      )}
+    </div>
+  );
+}
+const headersDetail = ["Date", "Customer", "Product", "Region", "Total"];
+const help: Record<string, string> = {
+  "Dashboard guide":
+    "Pick a month or region to filter every card. Click a region again to clear it. Toggle 2025 to hide the comparison line. Select any order for details. Search narrows the table and CSV export only.",
+  "Sample Store":
+    "This demo uses fictional orders in US dollars for 2025 and 2026. The 2026 snapshot is fixed. You are browsing as a guest. Saved views stay on this device.",
+  "Total sales":
+    "Sum of all matching order amounts in USD. The percentage compares the same period and region in 2025.",
+  "Total orders":
+    "Count of matching orders compared with the same period and region in 2025.",
+  "Average order value":
+    "Total sales divided by order count, rounded to the nearest cent. The change compares the same period and region in 2025.",
+};
+createRoot(document.getElementById("root")!).render(<App />);

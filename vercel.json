@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/analyst", "destination": "/analyst/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

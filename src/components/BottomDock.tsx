@@ -1,4 +1,4 @@
-import { GridIcon, HomeIcon, InfoIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
+import { AnalystIcon, GridIcon, HomeIcon, InfoIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
 import { useTheme } from "../lib/theme";
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
 const ITEMS = [
   { label: "Home", to: "/", match: "/", Icon: HomeIcon },
   { label: "Layouts", to: "/layouts", match: "/layouts", Icon: GridIcon },
+  { label: "TheAnalyst", to: "/analyst", match: "/analyst", Icon: AnalystIcon },
   { label: "AI assist", to: "/ai-assist", match: "/ai-assist", Icon: SparkIcon },
   { label: "About", to: "/about", match: "/about", Icon: InfoIcon },
 ];
@@ -20,7 +21,11 @@ export function BottomDock({ path, navigate }: Props) {
   return (
     <nav className="dock" aria-label="Mobile">
       <div className="dock-inner">
-        {ITEMS.map(({ label, to, match, Icon }) => (
+        {ITEMS.map(({ label, to, match, Icon }) => to === "/analyst" ? (
+          <a key={label} className="dock-item" href={to} aria-label={label} title={label}>
+            <Icon />
+          </a>
+        ) : (
           <button
             key={label}
             type="button"

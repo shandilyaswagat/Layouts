@@ -1,0 +1,207 @@
+.studio {
+  min-width: 0;
+  padding-bottom: 16px;
+}
+.boardTools,
+.generate,
+.tileHead,
+.tileFoot {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.boardTools {
+  flex-wrap: wrap;
+}
+.boardTools > svg,
+.generate > svg {
+  color: #f66526;
+}
+.boardName {
+  min-width: 135px;
+  flex: 1;
+  font-size: 1.19rem;
+  font-weight: 620;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  letter-spacing: -0.035em;
+}
+.boardName:hover,
+.boardName:focus {
+  background: #fff;
+  border-color: #dfe0e5;
+}
+.studio .subnote,
+.tileFoot,
+.toolbar span,
+.studio [role="status"] {
+  color: #6b6f77;
+  font-size: 0.79rem;
+  line-height: 1.6;
+}
+.studio .subnote {
+  margin-top: 5px;
+}
+.generate {
+  margin-top: 19px;
+  padding: 9px 11px 9px 15px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #dcdde2;
+  box-shadow: 0 2px 8px #00000006;
+}
+.generate input {
+  flex: 1;
+  outline: none;
+  min-width: 100px;
+}
+.generate:focus-within {
+  border-color: #f98048;
+}
+.studio pre {
+  max-height: 160px;
+  overflow: auto;
+}
+.toolbar {
+  margin: 19px 0 14px;
+}
+.studio [role="status"] {
+  margin: 6px 0 13px;
+  color: #aa421a;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 13px;
+  border-radius: 12px;
+}
+.tileHead {
+  gap: 4px;
+}
+.tileHead span {
+  color: #a8aab0;
+  cursor: grab;
+}
+.tileHead h2 {
+  font-size: 0.95rem;
+  flex: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tileHead button,
+.tileFoot button {
+  padding: 4px;
+  color: #686d76;
+  border-radius: 5px;
+}
+.tileHead button:hover,
+.tileFoot button:hover {
+  background: #f4f4f5;
+}
+.tileHead button svg,
+.tileFoot button svg {
+  width: 15px;
+  height: 15px;
+}
+.tile .stat {
+  display: block;
+  margin: 13px 0 9px;
+  font-size: clamp(1.38rem, 2.2vw, 2rem);
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.tileFoot {
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.tileGraph,
+.tileTable {
+  height: 210px;
+  overflow: auto;
+  margin: 10px 0;
+}
+.tileTable td,
+.tileTable th {
+  padding: 6px 9px;
+}
+.tileEdit form {
+  display: grid;
+  padding: 24px;
+  gap: 13px;
+}
+.tileEdit label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: #50535c;
+}
+.personal .tileEdit select {
+  max-width: 100%;
+  width: 100%;
+}
+.tileEdit input {
+  min-width: 0;
+}
+.demoStart {
+  justify-self: center;
+}
+@media (max-width: 880px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile {
+    grid-column: span 1 !important;
+  }
+  .tile:has(.tileGraph),
+  .tile:has(.tileTable) {
+    grid-column: span 2 !important;
+  }
+  .generate {
+    flex-wrap: wrap;
+  }
+  .boardName {
+    min-width: 60%;
+  }
+}
+@media (max-width: 600px) {
+  .tiles {
+    display: flex;
+    flex-direction: column;
+  }
+  .generate input {
+    min-width: 80%;
+    height: 35px;
+  }
+  .toolbar {
+    gap: 7px;
+  }
+  .toolbar select {
+    max-width: 130px;
+  }
+  .boardName {
+    min-width: 80%;
+  }
+  .demoStart {
+    white-space: normal;
+    height: auto;
+    min-height: 40px;
+  }
+  .tileGraph {
+    height: 185px;
+  }
+  .personal .studio .toolbar select {
+    max-width: 138px;
+  }
+  .tileEdit {
+    max-height: 90dvh;
+  }
+}
