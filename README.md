@@ -28,7 +28,7 @@ Opens on <http://localhost:5173>. Use Node 24 and npm.
 
 ## TheAnalyst
 
-Open **TheAnalyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The Layoutss router loads the dashboard on demand from `src/analyst/`. The site shares a single React runtime, header, account entry point, mobile dock, favicon and build. One Layoutss email sign-in covers the entire site.
+Open **TheAnalyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The Layoutss router loads the dashboard on demand from `src/analyst/`. The site shares a single React runtime, header, account entry point, mobile dock, favicon and build. A single Layoutss session covers the entire site with Google or email sign-in.
 
 The spreadsheet stays in the browser. Guests save to the current browser profile. Signed-in users save dashboard and view settings (names, sheet, columns, types, chart definitions) to their own Supabase account. File rows and filter values stay in memory. Reattach the file to restore an imported dashboard. Sample overview filters stay in browser storage. Guest layouts are never uploaded automatically. Dashboard prompts and questions work locally by default. Recommended charts use column types and category counts. In Ask TheAnalyst try “Median sales by region”, “Now by month” or “Compare sales across products”. The builder opens Ask TheAnalyst on the filtered rows.
 
@@ -193,4 +193,4 @@ are free to use in your own work. That is the product. This repository is not.
 
 ### Layoutss accounts
 
-Use the email link in the same browser profile that requested it (PKCE). Allow the exact Layoutss preview homepage URL (including the trailing `/`) in Supabase Authentication → URL Configuration for each new preview. The client uses the public Layoutss URL and publishable key. To use a different project, supply both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then run `analyst/supabase.sql` once on the empty project. Never use a service role or secret key in the browser.
+Enable Google in Supabase Auth with the OAuth client secret stored only in the provider settings. Register the Supabase callback URL in Google Cloud. Both sign-in methods return to the Layoutss homepage. Use the email link in the same browser profile that requested it (PKCE). Allow the exact Layoutss preview homepage URL (including the trailing `/`) in Supabase Authentication → URL Configuration for each new preview. The client uses the public Layoutss URL and publishable key. To use a different project, supply both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then run `analyst/supabase.sql` once on the empty project. Never use a service role or secret key in the browser.

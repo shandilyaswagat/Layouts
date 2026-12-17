@@ -1779,3 +1779,35 @@ button {
 .account-dialog label, .account-note { display: block; margin: 14px 28px; font-size: 14px; }
 .account-dialog input { display:block; width:100%; margin-top:8px; font:inherit; font-size:16px; color:inherit; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; }
 .account-dialog input:focus-visible { outline:2px solid var(--accent); }
+
+.login-options { margin: 18px 28px 0; }
+.google-login, .login-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.google-login {
+  border: 1px solid #747775;
+  color: #1f1f1f;
+  background: white;
+  border-radius: 9px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.google-login:hover { background: #f2f6ff; }
+.login-divider { margin-top: 18px; color: var(--muted); }
+.login-divider::before, .login-divider::after {
+  content: "";
+  height: 1px;
+  background: var(--border);
+  flex: 1;
+}
+.account-dialog .btn-solid, .google-login {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 8px;
+}
+.account-dialog button:disabled { opacity: .65; cursor: wait; }
