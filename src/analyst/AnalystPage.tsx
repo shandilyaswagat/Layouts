@@ -7,7 +7,7 @@ import {
   Package,
   ShoppingBag,
   Users,
-  Store,
+  Upload,
   ChevronRight,
   ChevronLeft,
   ChevronDown,
@@ -25,7 +25,6 @@ import {
   Search,
   X,
   ArrowUpDown,
-  FileSpreadsheet,
   Info,
   Check,
 } from "lucide-react";
@@ -239,6 +238,20 @@ export default function AnalystPage() {
         }}
       />
     );
+  const toggle = (
+    <button
+      className="sidebar-toggle"
+      aria-label="Toggle sidebar"
+      title={collapsed || compact ? "Show sidebar" : "Hide sidebar"}
+      aria-expanded={compact ? undefined : !collapsed}
+      aria-haspopup={compact ? "dialog" : undefined}
+      onClick={() =>
+        compact ? drawer.current?.showModal() : setCollapsed(!collapsed)
+      }
+    >
+      <PanelLeft />
+    </button>
+  );
   const sidebar = (
     <nav
       className="report-links"
@@ -246,14 +259,16 @@ export default function AnalystPage() {
       id="report-links"
     >
       <div className="report-caption">
-        Reports
-        {compact && (
+        Sample Store
+        {compact ? (
           <button
             aria-label="Close sidebar"
             onClick={() => drawer.current?.close()}
           >
             <X />
           </button>
+        ) : (
+          toggle
         )}
       </div>
       {nav.map((name, i) => {
@@ -291,6 +306,37 @@ export default function AnalystPage() {
         <BookOpen />
         Dashboard guide
       </button>
+      <div
+        className="report-actions"
+        role="group"
+        aria-label="Dashboard actions"
+      >
+        <button
+          onClick={() => {
+            drawer.current?.close();
+            enter();
+          }}
+        >
+          <Upload /> Import file
+        </button>
+        <button
+          onClick={() => {
+            drawer.current?.close();
+            download();
+          }}
+        >
+          <Download /> Export CSV
+        </button>
+        <button
+          className="build-report"
+          onClick={() => {
+            drawer.current?.close();
+            location.hash = "studio";
+          }}
+        >
+          <Plus /> Build dashboard
+        </button>
+      </div>
     </nav>
   );
   return (
@@ -313,65 +359,17 @@ export default function AnalystPage() {
           !collapsed && <aside>{sidebar}</aside>
         )}
         <div className="report-body">
-          <header className="report-nav">
-            <div className="report-source">
-              <button
-                className="btn"
-                aria-label="Toggle sidebar"
-                title="Toggle sidebar"
-                aria-expanded={compact ? undefined : !collapsed}
-                aria-haspopup={compact ? "dialog" : undefined}
-                onClick={() =>
-                  compact
-                    ? drawer.current?.showModal()
-                    : setCollapsed(!collapsed)
-                }
-              >
-                <PanelLeft />
-              </button>
-              <span>
-                <Store />
-                Sample Store
-              </span>
-            </div>
-            <div className="actions">
-              <button
-                className="btn importBtn"
-                aria-label="Import file"
-                title="Import file"
-                onClick={enter}
-              >
-                <Plus />
-                <span>Import file</span>
-              </button>
-              <button
-                className="btn export-btn"
-                aria-label="Export CSV"
-                title="Export CSV"
-                onClick={download}
-              >
-                <Download />
-                <span>Export CSV</span>
-              </button>
-              <button
-                className="btn dark"
-                onClick={() => {
-                  location.hash = "studio";
-                }}
-              >
-                <LayoutDashboard />
-                Build dashboard
-              </button>
-            </div>
-          </header>
           <section>
             <div className="heading">
-              <div>
-                <h1>{page ? nav[page] : "Sales overview"}</h1>
-                <div className="subtitle">
-                  <FileSpreadsheet />
-                  Sample data <span>·</span>{" "}
-                  {month < 0 ? "Jan – Dec 2026" : period(month)}
+              <div className="report-title">
+                {(compact || collapsed) && toggle}
+                <div>
+                  <h1>{page ? nav[page] : "Sales overview"}</h1>
+                  <div className="subtitle">
+                    {compact || collapsed ? "Sample Store" : "Sample data"}{" "}
+                    <span>·</span>{" "}
+                    {month < 0 ? "Jan – Dec 2026" : period(month)}
+                  </div>
                 </div>
               </div>
               <div className="filters">

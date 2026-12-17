@@ -756,14 +756,6 @@
   .analyst-page .tileFoot button {
     min-width: 32px;
   }
-  .analyst-page header .export-btn,
-  .analyst-page header .importBtn {
-    min-width: 44px;
-    justify-content: center;
-  }
-  .analyst-page .export-btn span {
-    display: none;
-  }
   .analyst-page .heading .filters {
     width: 100%;
   }
@@ -815,123 +807,135 @@
 .analyst-page .detail {
   padding-block: 8px;
 }
-.analyst-page .report-nav {
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 0;
-}
 
 .analyst-page .with-sidebar {
   display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 212px minmax(0, 1fr);
+  gap: 28px;
 }
 .analyst-page .reports aside {
-  border-right: 1px solid var(--border);
-  padding-right: 14px;
+  padding-block: 20px;
 }
 .analyst-page .report-links {
   position: sticky;
-  top: 61px;
-  display: grid;
-  gap: 4px;
-  padding-top: 24px;
-}
-.analyst-page .report-caption {
+  top: 81px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--quiet);
-  font-size: 0.8rem;
-  font-weight: 500;
-  margin: 0 10px 9px;
+  flex-direction: column;
+  gap: 3px;
+  height: calc(100dvh - 101px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 12px;
+  background: color-mix(in srgb, var(--surface) 78%, var(--bg));
+  border-radius: 18px;
 }
+.analyst-page .report-caption,
 .analyst-page .report-links button,
-.analyst-page .actions,
-.analyst-page .report-source,
-.analyst-page .report-source span,
+.analyst-page .report-title,
+.analyst-page .sidebar-toggle,
 .analyst-page .back-report {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-.analyst-page .report-links button {
-  padding: 11px 10px;
   gap: 10px;
-  border-radius: 8px;
+}
+.analyst-page .report-caption {
+  justify-content: space-between;
+  padding: 0 0 0 10px;
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.analyst-page .report-links button,
+.analyst-page .sidebar-toggle {
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-weight: 450;
   color: var(--secondary);
-  font-weight: 500;
+  text-align: left;
+  flex-shrink: 0;
 }
 .analyst-page .report-links hr {
-  width: 100%;
-  margin: 12px 0;
+  margin: 10px;
   border: 0;
   border-top: 1px solid var(--border);
 }
-.analyst-page .report-links button:hover {
-  background: var(--surface);
+.analyst-page .report-links button:hover,
+.analyst-page .sidebar-toggle:hover {
+  background: var(--hover);
   color: var(--text);
 }
 .analyst-page .report-links button[aria-current] {
   background: var(--accent-soft);
   color: var(--accent-ink);
+  font-weight: 600;
 }
-.analyst-page .report-source span {
-  margin-left: 6px;
-  font-weight: 500;
+.analyst-page .report-actions {
+  display: grid;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
 }
-.analyst-page .report-source .btn {
-  padding: 0 9px;
+.analyst-page .report-links .build-report {
+  background: var(--accent-ink);
+  color: var(--bg);
+  margin-top: 6px;
+  font-weight: 550;
+  justify-content: center;
+  gap: 6px;
+}
+.analyst-page .report-links .build-report:hover {
+  background: color-mix(in srgb, var(--accent-ink) 84%, var(--text));
+  color: var(--bg);
+}
+.analyst-page .sidebar-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+.analyst-page .report-title .sidebar-toggle {
+  background: var(--surface);
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  color: var(--accent-ink);
 }
 .analyst-page dialog.report-drawer {
   margin: 0 auto 0 0;
   height: 100dvh;
   max-height: 100dvh;
-  width: min(272px, 85vw);
-  border-radius: 0 16px 16px 0;
+  width: min(282px, 88vw);
+  border-radius: 0 18px 18px 0;
+  padding: 0;
 }
 .analyst-page .report-drawer .report-links {
   position: static;
-  padding: 16px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  height: 100%;
+  border-radius: 0;
+  background: var(--card);
 }
 .analyst-page .report-drawer button {
   min-height: 44px;
-}
-.analyst-page .report-drawer .report-caption {
-  margin-right: 0;
 }
 .analyst-page .back-report {
   font-weight: 500;
   color: var(--accent-ink);
 }
-.analyst-page .report-nav .actions button {
-  justify-content: center;
-}
 .analyst-page .remove {
   opacity: 1;
 }
-@media (max-width: 760px) {
-  .analyst-page .report-nav {
-    padding: 12px 0;
-    gap: 6px;
+@media (max-height: 660px) {
+  .analyst-page aside .report-links {
+    gap: 1px;
+    padding: 8px;
   }
-  .analyst-page .actions {
-    gap: 6px;
+  .analyst-page aside .report-links button {
+    min-height: 34px;
+    padding-block: 6px;
   }
-  .analyst-page .actions .btn {
-    min-width: 40px;
-    padding-inline: 6px;
-  }
-  .analyst-page .actions .importBtn span,
-  .analyst-page .actions .export-btn span {
-    display: none;
-  }
-  .analyst-page .report-source .btn {
-    min-height: 44px;
-  }
-}
-@media (max-width: 520px) {
-  .analyst-page .report-source span {
-    display: none;
+  .analyst-page aside .report-links hr {
+    margin-block: 6px;
   }
 }

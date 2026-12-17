@@ -130,7 +130,7 @@ button {
 .header-nav a { color: inherit; }
 .header-nav a[aria-current="page"] { color: var(--text); font-weight: 500; }
 .analyst-page { min-height: 65vh; }
-.analyst-page:has(.reports) { max-width: calc(var(--shell) + 208px); }
+.analyst-page:has(.with-sidebar) { max-width: calc(var(--shell) + 240px); }
 .analyst-page + .footer { margin-top: 48px; }
 
 .header-actions {
