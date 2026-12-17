@@ -206,3 +206,35 @@
     max-height: 90dvh;
   }
 }
+
+.recommendations {
+  margin-top: 12px;
+  font-size: 0.86rem;
+}
+.recommendations summary {
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-weight: 500;
+}
+.recommendations > div {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.recommendations p {
+  color: var(--quiet);
+  margin-top: 3px;
+}
+.recommendations .btn:disabled {
+  opacity: 1;
+  color: var(--quiet);
+  background: var(--surface);
+}

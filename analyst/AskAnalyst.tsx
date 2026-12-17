@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { askGroq } from "./groq";
+import { GroqSettings } from "./GroqSettings";
+import { insight, recommend } from "./insights";
+import { Chart, useChartPalette } from "./Charts";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Sparkles,
   X,
@@ -7,7 +11,6 @@ import {
   ChartColumn,
   Table2,
   Code2,
-  ShieldCheck,
   Database,
   LoaderCircle,
 } from "lucide-react";
@@ -82,6 +85,10 @@ function Session({
   sample,
   close,
 }: Props & { close: () => void }) {
+  const [key, setKey] = useState("");
+  const request = useRef<AbortController | null>(null);
+  const { colors, axis, line } = useChartPalette();
+  const profile = useMemo(() => recommend(columns, rows), [columns, rows]);
   const dialog = useRef<HTMLDialogElement>(null),
     thread = useRef<HTMLDivElement>(null),
     entry = useRef<HTMLInputElement>(null);
@@ -97,24 +104,28 @@ function Session({
     plan = last?.plan,
     result = last?.result;
   const prior = plan ?? turns.findLast((t) => t.plan)?.plan;
-  const amount = columns.find((c) => c.type === "Number")?.name;
-  const group = columns.find((c) => c.type === "Text")?.name;
+  const amount = columns[profile.metric ?? -1]?.name;
+  const group = columns[profile.group ?? -1]?.name;
   const nextGroup = columns.find(
     (c, i) => c.type === "Text" && i !== prior?.group && i !== prior?.filter,
   )?.name;
   const date = columns.some((c) => c.type === "Date");
-  const starter = amount ? "Total " + amount : "Count rows";
+  const starter = amount
+    ? operations[profile.cards[0].plan.op] + " " + amount
+    : "Count rows";
   const suggestions = sample
     ? [
         "Total sales by region",
         "Top 5 products by sales",
+        "How did sales change over time?",
+        "Median order value",
         "Average order value",
         "How many unique customers?",
       ]
     : [
         starter + (group ? " by " + group : ""),
         "How many rows?",
-        ...(amount ? ["Average " + amount] : []),
+        ...(amount ? ["Median " + amount] : []),
         ...(date ? [starter + " by month"] : []),
         ...(group ? ["Count distinct " + group] : []),
       ];
@@ -130,7 +141,10 @@ function Session({
         .catch(() => {
           if (!controller.signal.aborted) fail(true);
         });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      request.current?.abort();
+    };
   }, []);
   useEffect(() => {
     if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
@@ -153,7 +167,18 @@ function Session({
     setLoading(true);
     let turn: Turn = { query, message: "" };
     try {
-      const decision: Decision = interpret(query, columns, prior, rows);
+      const controller = new AbortController();
+      request.current = controller;
+      const decision: Decision = key
+        ? await askGroq(
+            key,
+            query,
+            columns,
+            prior,
+            AbortSignal.any([controller.signal, AbortSignal.timeout(22000)]),
+          )
+        : interpret(query, columns, prior, rows);
+      if (controller.signal.aborted) return;
       if ("message" in decision)
         turn = {
           ...turn,
@@ -191,7 +216,8 @@ function Session({
                     : "Showing " +
                       list.length +
                       " periods in chronological order.";
-        turn = { ...turn, plan: p, result: list, message: msg };
+        const note = insight(p, list, (n) => format(n, cash(p)));
+        turn = { ...turn, plan: p, result: list, message: note || msg };
       }
     } catch {
       turn.message =
@@ -301,36 +327,34 @@ function Session({
                 </div>
               )}
             </div>
-            <form
-              className="composer"
-              onSubmit={(e) => {
-                e.preventDefault();
-                ask(question);
-              }}
-            >
-              <div className="askField">
-                <input
-                  ref={entry}
-                  aria-label="Ask a question"
-                  autoComplete="off"
-                  value={question}
-                  disabled={loading}
-                  maxLength={500}
-                  onChange={(e) => type(e.target.value)}
-                  placeholder={prior ? "Ask a follow-up…" : "Ask a question…"}
-                />
-                <button
-                  disabled={!run || loading || !question.trim()}
-                  aria-label="Send question"
-                >
-                  <Send />
-                </button>
-              </div>
-              <div className="privacy">
-                <ShieldCheck />
-                Local mode · Questions stay here
-              </div>
-            </form>
+            <div className="composer">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  ask(question);
+                }}
+              >
+                <div className="askField">
+                  <input
+                    ref={entry}
+                    aria-label="Ask a question"
+                    autoComplete="off"
+                    value={question}
+                    disabled={loading}
+                    maxLength={500}
+                    onChange={(e) => type(e.target.value)}
+                    placeholder={prior ? "Ask a follow-up…" : "Ask a question…"}
+                  />
+                  <button
+                    disabled={!run || loading || !question.trim()}
+                    aria-label="Send question"
+                  >
+                    <Send />
+                  </button>
+                </div>
+              </form>
+              <GroqSettings enabled={!!key} busy={loading} change={setKey} />
+            </div>
           </div>
           <div className="output" key={selected}>
             <div className="scope">
@@ -422,6 +446,45 @@ function Session({
                   <strong className="answer">
                     {format(result[0].amount, cash(plan))}
                   </strong>
+                ) : plan.period !== "none" && result.length > 1 ? (
+                  <div className="tileGraph">
+                    <Chart
+                      label={title(plan, columns) + " trend"}
+                      option={{
+                        grid: {
+                          left: 6,
+                          right: 15,
+                          top: 12,
+                          bottom: 8,
+                          containLabel: true,
+                        },
+                        tooltip: {
+                          trigger: "axis",
+                          renderMode: "richText",
+                          confine: true,
+                          valueFormatter: (n: number) => format(n, cash(plan)),
+                        },
+                        xAxis: {
+                          type: "category",
+                          data: result.map((r) => r.label),
+                          axisLabel: { color: axis, hideOverlap: true },
+                        },
+                        yAxis: {
+                          type: "value",
+                          axisLabel: { color: axis },
+                          splitLine: { lineStyle: { color: line } },
+                        },
+                        series: [
+                          {
+                            type: "line",
+                            data: result.map((r) => r.amount),
+                            itemStyle: { color: colors[0] },
+                            areaStyle: { opacity: 0.08 },
+                          },
+                        ],
+                      }}
+                    />
+                  </div>
                 ) : (
                   <div className="answerBars">
                     {result.map((r, i) => (
@@ -437,7 +500,9 @@ function Session({
                                 (100 * Math.abs(r.amount || 0)) / chartMax +
                                 "%",
                               background:
-                                (r.amount ?? 0) < 0 ? "var(--bad)" : "var(--accent)",
+                                (r.amount ?? 0) < 0
+                                  ? "var(--bad)"
+                                  : "var(--accent)",
                             }}
                           />
                         </span>

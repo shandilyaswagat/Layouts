@@ -2,6 +2,7 @@ import type { Column } from "./schema.ts";
 export const operations = {
   sum: "Total",
   avg: "Average",
+  median: "Median",
   count: "Row count",
   distinct: "Unique count",
   min: "Minimum",
@@ -151,6 +152,7 @@ const examples: Record<Op, string[]> = {
     "sum up",
     "grand total",
   ],
+  median: ["median", "middle value"],
   avg: [
     "average",
     "mean",
@@ -217,7 +219,7 @@ function match(text: string, cols: Column[]) {
   return { use, rest: norm(rest) };
 }
 const help =
-  "I can calculate totals, averages, counts, unique counts, minimums and maximums. Name one column and optionally a group.";
+  "I can calculate totals, averages, medians, counts, unique counts, minimums and maximums. Name one column and optionally a group.";
 export function interpret(
   question: string,
   cols: Column[],
@@ -225,6 +227,20 @@ export function interpret(
   rows?: string[][],
 ): Decision {
   let raw = question.trim().replace(/[?.!]+$/, "");
+  raw = raw
+    .replace(/^compare (.+?) (?:across|by|for each) (.+)$/i, "$1 by $2")
+    .replace(
+      /^(?:show (?:me )?)?(?:the )?(?:monthly )?trend (?:in|of|for) (.+)$/i,
+      "$1 by month",
+    )
+    .replace(
+      /^(?:how (?:did|has) )?(.+?) (?:changed?|trend|trended) over time$/i,
+      "$1 by month",
+    )
+    .replace(/\bover time$/i, "by month")
+    .replace(/\b(?:broken down|grouped) by\b/i, "by")
+    .replace(/\bmiddle value\b/i, "median")
+    .replace(/^what about (monthly|yearly)$/i, "now $1");
   // Resolve exact category names against local rows only.
   const category = raw.match(
     /^(what about|how about|only|(.+?) (?:in|for|from))\s+(.+)$/i,
@@ -260,7 +276,7 @@ export function interpret(
     .replace(/\bhow much did we sell\b/i, "total sales")
     .replace(/\btotal (orders|rows|records|transactions)\b/i, "count $1");
   if (
-    /\b(?:sum|total|average|mean|count|minimum|maximum|avg)\s+(?:and|or)\s+(?:sum|total|average|mean|count|minimum|maximum|avg)\b/i.test(
+    /\b(?:sum|total|average|median|mean|count|minimum|maximum|avg)\s+(?:and|or)\s+(?:sum|total|average|median|mean|count|minimum|maximum|avg)\b/i.test(
       raw,
     )
   )
@@ -280,7 +296,7 @@ export function interpret(
   if (
     !q ||
     /[;<>%]|https?:/i.test(raw) ||
-    /\b(forecast|predict|why|median|percentile|growth|compare|difference|ratio|percentage|percent|correlation|drop|delete|sql|select|join|update|insert|export|yesterday|last|previous|quarter|between|excluding|except|minus|versus|vs)\b/.test(
+    /\b(forecast|predict|why|percentile|growth|compare|difference|ratio|percentage|percent|correlation|drop|delete|sql|select|join|update|insert|export|yesterday|last|previous|quarter|between|excluding|except|minus|versus|vs)\b/.test(
       q,
     )
   )
@@ -291,7 +307,7 @@ export function interpret(
       q,
     ) ||
       /\b(it|that|those|instead|same)\b/.test(q) ||
-      /^(average|avg|mean|sum|total|count|minimum|maximum|monthly|yearly)$/.test(
+      /^(average|avg|median|mean|sum|total|count|minimum|maximum|monthly|yearly)$/.test(
         q,
       ));
   const p = { ...(follow ? before! : initial) };
@@ -389,7 +405,7 @@ export function interpret(
     .filter(
       (w) =>
         w &&
-        !/^(a|an|the|of|in|is|was|were|to|for|our|my|all|me|please|can|you|could|give|find|get|show|calculate|tell|what|whats|which|has|had|with|are|did|we|have|do|make|now|and|instead|about|break|down|split|group|it|that|those|this|same|use|change|filter|overall|ungrouped|value|values|most|best|top|bottom|per|monthly|yearly|annually|rows?|records?|transactions?|orders?|how|much|many|number|different|unique|distinct|mean|average|avg|arithmetic|typical|min|max|minimum|maximum|smallest|lowest|least|highest|biggest|largest|sum|up|add|total|combined|altogether|count|sales|revenue|grand)$/.test(
+        !/^(a|an|the|of|in|is|was|were|to|for|our|my|all|me|please|can|you|could|give|find|get|show|calculate|tell|what|whats|which|has|had|with|are|did|we|have|do|make|now|and|instead|about|break|down|split|group|it|that|those|this|same|use|change|filter|overall|ungrouped|value|values|most|best|top|bottom|per|monthly|yearly|annually|rows?|records?|transactions?|orders?|how|much|many|number|different|unique|distinct|median|mean|average|avg|arithmetic|typical|min|max|minimum|maximum|smallest|lowest|least|highest|biggest|largest|sum|up|add|total|combined|altogether|count|sales|revenue|grand)$/.test(
           w,
         ),
     );
@@ -409,7 +425,7 @@ export function interpret(
   let op = classify(hints);
   if (/\b(distinct|unique|different)\b/.test(rest)) op = "distinct";
   if (
-    /\b(average|avg|mean)\b/.test(hints) &&
+    /\b(average|avg|median|mean)\b/.test(hints) &&
     /\b(sum|total|maximum|minimum)\b/.test(hints)
   )
     return { message: "Please ask for one calculation at a time." };
@@ -423,7 +439,9 @@ export function interpret(
     op = "count";
   if (!op && (/\b(sales|revenue)\b/.test(rest) || metrics.length))
     op =
-      follow && metrics.length && ["sum", "min", "max", "avg"].includes(p.op)
+      follow &&
+      metrics.length &&
+      ["sum", "min", "max", "avg", "median"].includes(p.op)
         ? p.op
         : "sum";
   if (!op && follow) op = p.op;

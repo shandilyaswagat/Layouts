@@ -1,3 +1,5 @@
+import { Analyst } from "./AskAnalyst";
+import { recommend, insight } from "./insights";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Download,
@@ -30,7 +32,6 @@ import {
   describe,
   generate,
   matches,
-  overview,
   reorder,
   type Card,
   type Style,
@@ -373,8 +374,9 @@ function Editor({
 }
 export function Board({ config, rows, engine, save, storage }: Props) {
   const cols = config.columns;
+  const recommended = useMemo(() => recommend(cols, rows), [cols, rows]);
   const [cards, set] = useState<Card[]>(
-    () => config.dashboard ?? overview(cols),
+    () => config.dashboard ?? recommended.cards,
   );
   const [name, rename] = useState(
     config.dashboard
@@ -392,7 +394,7 @@ export function Board({ config, rows, engine, save, storage }: Props) {
     [results, display] = useState<Answer[][]>([]),
     [failure, warn] = useState("");
   const [dimension, choose] = useState(
-    cols.findIndex((c) => c.type === "Text"),
+    recommended.group ?? cols.findIndex((c) => c.type === "Text"),
   );
   const drag = useRef(-1);
   const date = cols.findIndex((c) => c.type === "Date");
@@ -416,17 +418,7 @@ export function Board({ config, rows, engine, save, storage }: Props) {
     () => rows.filter((r) => matches(r, filters)),
     [rows, filters],
   );
-  const numeric = cols.find((c) => c.type === "Number")?.name;
-  const field = cols.find((c) => c.type === "Text")?.name;
-  const suggestion = [
-    numeric ? "Count rows" : "",
-    numeric ? "Total " + numeric : "Count rows",
-    numeric ? "Average " + numeric : "",
-    field ? (numeric || "Count rows") + " by " + field : "",
-    date >= 0 ? (numeric || "Count rows") + " by month" : "",
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const suggestion = recommended.prompt;
   function update(next: Card[]) {
     undo(cards);
     set(next);
@@ -473,7 +465,12 @@ export function Board({ config, rows, engine, save, storage }: Props) {
   }
   function build() {
     try {
-      update(generate(prompt, cols));
+      update(
+        /^(overview|summary|dashboard)$/i.test(prompt.trim()) ||
+          prompt === suggestion
+          ? recommended.cards
+          : generate(prompt, cols),
+      );
       notify("Dashboard generated · Undo restores the last layout");
     } catch (e) {
       notify(e instanceof Error ? e.message : "Try a different prompt.");
@@ -495,6 +492,15 @@ export function Board({ config, rows, engine, save, storage }: Props) {
           }}
           maxLength={60}
         />
+        {visible.length > 0 && (
+          <Analyst
+            columns={cols}
+            rows={visible}
+            sample={config.demo}
+            source={filters.length ? "Filtered dashboard" : name}
+            engine={filters.length ? undefined : engine}
+          />
+        )}
         <button
           className="btn"
           onClick={() => download(name, [cols.map((c) => c.name), ...visible])}
@@ -552,6 +558,35 @@ export function Board({ config, rows, engine, save, storage }: Props) {
         Separate cards with commas. Generate replaces this layout. You can undo
         the change.
       </div>
+      {recommended.charts.length > 0 && (
+        <details className="recommendations">
+          <summary>Recommended charts ({recommended.charts.length})</summary>
+          {recommended.charts.map(({ item, reason }) => {
+            const included = cards.some(
+              (c) =>
+                c.style === item.style &&
+                JSON.stringify(c.plan) === JSON.stringify(item.plan),
+            );
+            return (
+              <div key={item.plan.group}>
+                <div>
+                  <b>
+                    {item.style} · {describe(item.plan, cols)}
+                  </b>
+                  <p>{reason}</p>
+                </div>
+                <button
+                  className="btn"
+                  disabled={included || cards.length >= cap}
+                  onClick={() => update([...cards, item])}
+                >
+                  {included ? "On dashboard" : "Add chart"}
+                </button>
+              </div>
+            );
+          })}
+        </details>
+      )}
       <div className="boardTools toolbar">
         <SlidersHorizontal />
         {date >= 0 && (
@@ -711,6 +746,18 @@ export function Board({ config, rows, engine, save, storage }: Props) {
               ) : (
                 <p className="quiet">
                   {failure ? "Unavailable" : "Calculating…"}
+                </p>
+              )}
+              {list && item.plan.group >= 0 && (
+                <p className="subnote">
+                  {insight(item.plan, list, (n) =>
+                    fmt(
+                      n,
+                      !!config.demo &&
+                        item.plan.metric === 0 &&
+                        item.plan.op !== "distinct",
+                    ),
+                  )}
                 </p>
               )}
               {list && (

@@ -63,7 +63,7 @@ test("clarification, invalid fields and unsupported tasks", () => {
   assert.equal(interpret(clarify.choices[1], schema).plan.metric, 1);
   for (const q of [
     "Predict sales",
-    "median sales",
+    "percentile sales",
     "Why did sales drop?",
     "Total sales and average",
     "Total unknownMetric",
