@@ -12,6 +12,9 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
     node.showModal();
     return () => node.close();
   }, []);
+  useEffect(() => {
+    if (sent && user) onClose();
+  }, [sent, user, onClose]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
@@ -27,7 +30,7 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
         const email = String(new FormData(e.currentTarget).get("email")).trim();
         const { error } = await client.auth.signInWithOtp({
           email,
-          options: { emailRedirectTo: location.origin + "/analyst" },
+          options: { emailRedirectTo: location.origin + "/" },
         });
         if (error) throw error;
         setSent(true);
@@ -68,8 +71,8 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
               {user
                 ? user.email
                 : sent
-                  ? "Open the sign-in link in this browser to continue to TheAnalyst."
-                  : "Use one account across Layoutss and TheAnalyst. Your first sign-in creates your account."}
+                  ? "Open the link in this browser to return to the Layoutss homepage."
+                  : "We’ll email you a sign-in link. If you’re new to Layoutss, opening it creates your account."}
             </p>
           </div>
           <button

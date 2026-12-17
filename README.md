@@ -193,4 +193,4 @@ are free to use in your own work. That is the product. This repository is not.
 
 ### Layoutss accounts
 
-Use the email link in the same browser profile that requested it (PKCE). Allow the exact preview origin followed by `/analyst` in Supabase Authentication → URL Configuration for each new preview. The client uses the public Layoutss URL and publishable key. To use a different project, supply both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then run `analyst/supabase.sql` once on the empty project. Never use a service role or secret key in the browser.
+Use the email link in the same browser profile that requested it (PKCE). Allow the exact Layoutss preview homepage URL (including the trailing `/`) in Supabase Authentication → URL Configuration for each new preview. The client uses the public Layoutss URL and publishable key. To use a different project, supply both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then run `analyst/supabase.sql` once on the empty project. Never use a service role or secret key in the browser.
