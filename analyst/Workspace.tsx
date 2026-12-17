@@ -1,3 +1,4 @@
+import { recommend } from "./insights";
 import { Brand, ThemeButton } from "./Identity";
 import { Board } from "./Board";
 import { select } from "./data";
@@ -85,16 +86,17 @@ export function Workspace({ back }: { back: () => void }) {
   const numbers = columns
     .map((c, i) => (c.type === "Number" ? i : -1))
     .filter((i) => i >= 0);
+  const needle = query.toLowerCase();
   const filtered = useMemo(
     () =>
       !data?.rows
         ? []
-        : query
+        : needle
           ? data.rows.filter((r) =>
-              r.some((x) => x.toLowerCase().includes(query.toLowerCase())),
+              r.some((x) => x.toLowerCase().includes(needle)),
             )
           : data.rows,
-    [data, query],
+    [data, needle],
   );
   const max = Math.max(1, ...result.map((x) => Math.abs(x.amount || 0)));
   useEffect(() => {
@@ -210,14 +212,14 @@ export function Workspace({ back }: { back: () => void }) {
         }
         configure(saved.config);
       } else {
-        const m = d.columns.findLastIndex((c) => c.type === "Number");
-        const g = d.columns.findIndex((c) => c.type === "Text");
+        const rec = recommend(d.columns, d.rows);
+        const { metric, op } = rec.cards[0].plan;
         configure({
           name: "",
           columns: d.columns,
-          group: Math.max(0, g),
-          measure: m,
-          op: m < 0 ? "count" : "sum",
+          group: rec.group ?? Math.max(0, d.columns.findIndex(c => c.type === "Date")),
+          measure: metric,
+          op,
           sheet: d.labels[d.index],
         });
       }
@@ -280,7 +282,7 @@ export function Workspace({ back }: { back: () => void }) {
   }
   function edit(i: number, t: Kind) {
     const next = columns.map((c, j) => (i === j ? { ...c, type: t } : c));
-    const m = next.findLastIndex((c) => c.type === "Number");
+    const m = next[measure]?.type === "Number" ? measure : next.findLastIndex((c) => c.type === "Number");
     configure({
       ...config,
       columns: next,
@@ -521,7 +523,7 @@ export function Workspace({ back }: { back: () => void }) {
               <>
                 <p className="quiet">
                   {fmt(data.rows.length)} rows · {columns.length} columns ·{" "}
-                  {fmt(missing)} blank {missing === 1 ? "cell" : "cells"} ·{" "}
+                  {fmt(missing)} missing {missing === 1 ? "cell" : "cells"} ·{" "}
                   {fmt(issues)} invalid values
                 </p>
                 <div className="gridScroll">
@@ -541,7 +543,7 @@ export function Workspace({ back }: { back: () => void }) {
                               ))}
                             </select>
                             <div className={stats[i].invalid ? "bad" : ""}>
-                              {stats[i].missing} blank · {stats[i].invalid}{" "}
+                              {stats[i].missing} missing · {stats[i].invalid}{" "}
                               invalid
                             </div>
                           </th>
@@ -567,7 +569,7 @@ export function Workspace({ back }: { back: () => void }) {
                       ? "Resolve invalid values or choose Text. Dates use YYYY-MM-DD."
                       : "Preview of the first " +
                         Math.min(6, data.rows.length) +
-                        " rows. Blank cells are treated as missing."}
+                        " rows. Blanks are missing. Number and Date fields also treat NA, N/A, #N/A, null and NaN as missing."}
                   </p>
                   <button
                     disabled={!!issues}

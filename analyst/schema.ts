@@ -22,8 +22,15 @@ export function numeric(s: string) {
     Number.isFinite(Number(s.replaceAll(",", "")))
   );
 }
+// Keep original text for preview and export. Only typed measures and dates
+// interpret common missing-value markers as null.
+export const missingTokens = ["NA", "N/A", "#N/A", "NULL", "NAN"] as const;
+const markers = new Set<string>(missingTokens);
+export function missingMarker(s: string) {
+  return s.length <= 4 && markers.has(s.toUpperCase());
+}
 export function valid(s: string, t: Kind) {
-  if (!s || t === "Text") return true;
+  if (!s || t === "Text" || missingMarker(s)) return true;
   if (t === "Number") return numeric(s);
   return (
     /^\d{4}-\d\d-\d\d$/.test(s) &&
@@ -58,7 +65,7 @@ export function profile(sheet: Sheet) {
     throw Error("Give each column a unique, non-empty heading.");
   const rows = body.map((row) => names.map((_, i) => value(row[i])));
   const columns = names.map((name, i): Column => {
-    const field = rows.map((r) => r[i]).filter(Boolean);
+    const field = rows.map((r) => r[i]).filter((v) => v && !missingMarker(v));
     const type = !field.length
       ? "Text"
       : field.every((s) => numeric(s) && !/^0\d/.test(s) && s.length < 16)
@@ -75,7 +82,7 @@ export function check(rows: string[][], columns: Column[]) {
     let missing = 0,
       invalid = 0;
     for (const row of rows) {
-      if (!row[i]) missing++;
+      if (!row[i] || (type !== "Text" && missingMarker(row[i]))) missing++;
       else if (!valid(row[i], type)) invalid++;
     }
     return { missing, invalid };

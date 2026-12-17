@@ -160,3 +160,17 @@ test("proxy forwards only schema, question and limited context to a fixed endpoi
   assert.equal(res.code, 401);
   assert.ok(!JSON.stringify(res.data).includes(fakeKey));
 });
+
+test("real-world measure names outrank row indices and dimensions", () => {
+  const plan = (names) =>
+    recommend(
+      names.map((name) => ({ name, type: "Number" })),
+      [["1", "2", "3"]],
+    ).cards[0].plan;
+  assert.equal(plan(["instant", "season", "cnt"]).metric, 2);
+  for (const measure of ["body_mass_g", "price"]) {
+    const p = plan(["x", "y", measure]);
+    assert.equal(p.metric, 2);
+    assert.equal(p.op, "avg");
+  }
+});

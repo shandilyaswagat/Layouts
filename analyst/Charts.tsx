@@ -40,7 +40,7 @@ export function Chart({
       chart = init(el);
     chart.setOption({
       animation: false,
-      textStyle: { fontFamily: "Work Sans, sans-serif" },
+      textStyle: { fontFamily: "Work Sans Variable, sans-serif" },
       ...option,
     });
     if (click) chart.on("click", (p) => click(p.dataIndex));

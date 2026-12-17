@@ -20,6 +20,7 @@ import {
   validate,
   operations,
   type Answer,
+  type Filter,
   type Decision,
   type Plan,
 } from "./analyst.ts";
@@ -32,6 +33,7 @@ type Props = {
   rows: string[][];
   source: string;
   engine?: Engine;
+  filters?: Filter[];
   sample?: boolean;
 };
 type Turn = {
@@ -82,6 +84,7 @@ function Session({
   rows,
   source,
   engine,
+  filters,
   sample,
   close,
 }: Props & { close: () => void }) {
@@ -187,7 +190,7 @@ function Session({
         };
       else {
         const p = validate(decision.plan, columns);
-        const list = await run.ask(p);
+        const list = await run.ask(p, filters);
         const first = list[0];
         const msg =
           !first || !first.rows
@@ -244,7 +247,7 @@ function Session({
     0.000001,
     ...(result || []).map((r) => Math.abs(r.amount ?? 0)),
   );
-  const sql = plan && compile(plan, columns);
+  const sql = plan && compile(plan, columns, filters);
   return (
     <dialog
       className="analyst"
@@ -402,11 +405,16 @@ function Session({
                   <>
                     <h3>Read-only SQL</h3>
                     <pre>{sql.sql}</pre>
-                    {sql.args.length > 0 && <p>Parameter 1 = {sql.args[0]}</p>}
+                    {sql.args.map((v, i) => (
+                      <p key={i}>
+                        Parameter {i + 1} = {v}
+                      </p>
+                    ))}
                     <h3>Fields used</h3>
                     {columns.map(
                       (c, i) =>
-                        [plan.group, plan.metric, plan.filter].includes(i) && (
+                        ([plan.group, plan.metric, plan.filter].includes(i) ||
+                          filters?.some((f) => f.index === i)) && (
                           <div className="field" key={i}>
                             <code>c{i}</code>
                             {c.name}

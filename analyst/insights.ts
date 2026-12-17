@@ -1,11 +1,11 @@
 import { initial, type Answer, type Plan } from "./analyst.ts";
-import type { Column } from "./schema.ts";
+import { missingMarker, type Column } from "./schema.ts";
 import { card, describe, type Card } from "./dashboard.ts";
 
 const identifier =
-  /(?:^|[ _-])(id|identifier|sku|code|zip|postal|phone|year|index|number)(?:$|[ _-])/i;
-const additive =
-  /sales|revenue|amount|profit|cost|quantity|units|spend|income|total/i;
+  /(?:^|[ _-])(id|identifier|instant|sku|code|zip|postal|phone|year|index|number)(?:$|[ _-])/i;
+const preferred =
+  /sales|revenue|amount|profit|cost|quantity|units|spend|income|total|price|mass|\bcnt\b|\bcount\b/i;
 
 // Profile locally, even if Groq is enabled. Prefer repeatable categories over IDs.
 export function recommend(cols: Column[], rows: string[][]) {
@@ -16,7 +16,7 @@ export function recommend(cols: Column[], rows: string[][]) {
       let filled = 0;
       for (const row of rows) {
         const v = row[i]?.trim();
-        if (!v) continue;
+        if (!v || (type !== "Text" && missingMarker(v))) continue;
         filled++;
         if (values.size < 51) values.add(v);
         if (type === "Date") periods.add(v.slice(0, 7));
@@ -32,7 +32,7 @@ export function recommend(cols: Column[], rows: string[][]) {
     .filter((c) => c.type === "Number")
     .sort(
       (a, b) =>
-        Number(additive.test(b.name)) - Number(additive.test(a.name)) ||
+        Number(preferred.test(b.name)) - Number(preferred.test(a.name)) ||
         b.filled - a.filled,
     )[0];
   const groups = profile
@@ -49,7 +49,7 @@ export function recommend(cols: Column[], rows: string[][]) {
   const date = profile.find((c) => c.months > 1);
   const average =
     metric &&
-    /rate|percent|%|price|score|rating|average|ratio|temperature/i.test(
+    /rate|percent|%|price|score|rating|average|ratio|temperature|mass|weight|length|height|depth/i.test(
       metric.name,
     );
   const base: Plan = metric

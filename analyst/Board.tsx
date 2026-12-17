@@ -415,7 +415,7 @@ export function Board({ config, rows, engine, save, storage }: Props) {
     [rows, date],
   );
   const visible = useMemo(
-    () => rows.filter((r) => matches(r, filters)),
+    () => (filters.length ? rows.filter((r) => matches(r, filters)) : rows),
     [rows, filters],
   );
   const suggestion = recommended.prompt;
@@ -498,7 +498,8 @@ export function Board({ config, rows, engine, save, storage }: Props) {
             rows={visible}
             sample={config.demo}
             source={filters.length ? "Filtered dashboard" : name}
-            engine={filters.length ? undefined : engine}
+            engine={engine}
+            filters={filters}
           />
         )}
         <button

@@ -1,3 +1,6 @@
+import "@fontsource-variable/work-sans/index.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
 import { Analyst } from "./AskAnalyst";
 import { Workspace } from "./Workspace";
 import { useState, useEffect, useRef, type ReactNode } from "react";

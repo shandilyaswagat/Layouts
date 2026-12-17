@@ -1,6 +1,11 @@
 import { compile, type Plan, type Answer } from "./analyst.ts";
 import * as duckdb from "@duckdb/duckdb-wasm";
-import { aggregate, type Config, type Column } from "./schema.ts";
+import {
+  missingTokens,
+  aggregate,
+  type Config,
+  type Column,
+} from "./schema.ts";
 import Papa from "papaparse";
 export async function connect(
   rows: string[][],
@@ -34,13 +39,22 @@ export async function connect(
       Papa.unparse(rows, { quotes: true, newline: "\n" }),
     );
     const fields = columns.map((_, i) => "'c" + i + "':'VARCHAR'").join(",");
+    const missing = [...missingTokens, ""].map((v) => "'" + v + "'").join(",");
     const cast = columns.map(({ type }, i) => {
       const c = "c" + i;
+      const typed =
+        "CASE WHEN upper(" +
+        c +
+        ") IN (" +
+        missing +
+        ") THEN NULL ELSE " +
+        c +
+        " END";
       const v =
         type === "Number"
-          ? "CAST(replace(" + c + ", ',', '') AS DOUBLE)"
+          ? "CAST(replace(" + typed + ", ',', '') AS DOUBLE)"
           : type === "Date"
-            ? "CAST(" + c + " AS DATE)"
+            ? "CAST(" + typed + " AS DATE)"
             : c;
       return v + " AS " + c;
     });
