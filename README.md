@@ -26,15 +26,15 @@ Opens on <http://localhost:5173>. Use Node 24 and npm.
 | `npm run preview` | Serve the built output locally |
 | `npm test` | Run the calculation, import and dashboard tests |
 
-## Analyst
+## TheAnalyst
 
-Open **Analyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The Layoutss router loads the dashboard on demand from `src/analyst/`. The site shares a single React runtime, header, account entry point, mobile dock, favicon and build. When authentication is enabled, use the Layoutss session for every feature.
+Open **TheAnalyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The Layoutss router loads the dashboard on demand from `src/analyst/`. The site shares a single React runtime, header, account entry point, mobile dock, favicon and build. When authentication is enabled, use the Layoutss session for every feature.
 
-The spreadsheet stays in the browser. Saved dashboards retain column names, types and chart settings in local storage for the current browser profile and origin. Reattach the file to refresh an imported dashboard. Anyone using that browser profile can see those settings. Account sync is inactive. Dashboard prompts and questions work locally by default. Recommended charts use column types and category counts. In Ask Analyst try “Median sales by region”, “Now by month” or “Compare sales across products”. The builder opens Ask Analyst on the filtered rows.
+The spreadsheet stays in the browser. Saved dashboards retain column names, types and chart settings in local storage for the current browser profile and origin. Reattach the file to refresh an imported dashboard. Anyone using that browser profile can see those settings. Account sync is inactive. Dashboard prompts and questions work locally by default. Recommended charts use column types and category counts. In Ask TheAnalyst try “Median sales by region”, “Now by month” or “Compare sales across products”. The builder opens Ask TheAnalyst on the filtered rows.
 
 ### Optional Groq access
 
-On Vercel, open Ask Analyst, choose **Use Groq** and supply a personal [Groq key](https://console.groq.com/keys). The key is held in memory until disconnect or chat close. The Vercel function at **/api/analyst** forwards the bearer key, question, column names and types, and prior calculation settings to Groq. Avoid sensitive headers and questions. Never log authorization headers or request bodies. Account quotas and billing apply. No shared key or Supabase setup is needed.
+On Vercel, open Ask TheAnalyst, choose **Use Groq** and supply a personal [Groq key](https://console.groq.com/keys). The key is held in memory until disconnect or chat close. The Vercel function at **/api/analyst** forwards the bearer key, question, column names and types, and prior calculation settings to Groq. Avoid sensitive headers and questions. Never log authorization headers or request bodies. Account quotas and billing apply. No shared key or Supabase setup is needed.
 
 Groq returns a structured calculation plan. The browser validates it, compiles parameterized SQL and runs it locally in DuckDB. Check the interpretation under **Calculation**. The app sends no spreadsheet rows, prior filter values or computed results. Plain Vite serves the frontend only. Use a Vercel preview to exercise the function.
 

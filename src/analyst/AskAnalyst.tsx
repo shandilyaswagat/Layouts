@@ -73,7 +73,7 @@ export function Analyst(props: Props) {
     <>
       <button className="btn askBtn" onClick={() => setOpen(true)}>
         <Sparkles />
-        Ask Analyst
+        Ask TheAnalyst
       </button>
       {open && <Session {...props} close={() => setOpen(false)} />}
     </>
@@ -251,7 +251,7 @@ function Session({
   return (
     <dialog
       className="analyst"
-      aria-label="Ask Analyst"
+      aria-label="Ask TheAnalyst"
       ref={dialog}
       onCancel={close}
       onClick={(e) => {
@@ -263,7 +263,7 @@ function Session({
           <span className="mark">
             <Sparkles />
           </span>
-          <h2>Ask Analyst</h2>
+          <h2>Ask TheAnalyst</h2>
           <span className="dataset">
             <Database />
             {source} · {rows.length.toLocaleString("en-US")} rows
@@ -553,7 +553,7 @@ function Session({
             )}
             {failed ? (
               <p role="alert">
-                Could not start DuckDB. Check the connection and reopen Analyst.
+                Could not start DuckDB. Check the connection and reopen TheAnalyst.
               </p>
             ) : (
               !run && (

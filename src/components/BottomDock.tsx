@@ -9,7 +9,7 @@ type Props = {
 const ITEMS = [
   { label: "Home", to: "/", match: "/", Icon: HomeIcon },
   { label: "Layouts", to: "/layouts", match: "/layouts", Icon: GridIcon },
-  { label: "Analyst", to: "/analyst", match: "/analyst", Icon: null },
+  { label: "TheAnalyst", to: "/analyst", match: "/analyst", Icon: null },
   { label: "AI assist", to: "/ai-assist", match: "/ai-assist", Icon: SparkIcon },
   { label: "About", to: "/about", match: "/about", Icon: InfoIcon },
 ];

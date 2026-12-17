@@ -25,7 +25,7 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
               Accounts are not open yet
             </h3>
             <p>
-              One Layoutss account will cover the library and Analyst. You can use both now. Saved dashboards stay in this browser.
+              One Layoutss account will cover the library and TheAnalyst. You can use both now. Saved dashboards stay in this browser.
             </p>
           </div>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close">

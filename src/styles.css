@@ -130,6 +130,7 @@ button {
 .header-nav a { color: inherit; }
 .header-nav a[aria-current="page"] { color: var(--text); font-weight: 500; }
 .analyst-page { min-height: 65vh; }
+.analyst-page:has(.reports) { max-width: calc(var(--shell) + 208px); }
 .analyst-page + .footer { margin-top: 48px; }
 
 .header-actions {
@@ -1520,9 +1521,10 @@ button {
     margin: 0 auto;
     pointer-events: auto;
   }
-  @media (max-width: 360px) {
+  @media (max-width: 380px) {
     .dock-inner { gap: 1px; padding: 5px; }
     .dock-item { width: 39px; }
+    .dock-item:has(span) { padding-inline: 5px; font-size: 12px; }
   }
   /* Clear the floating dock. */
   .footer-inner { padding-bottom: 96px; }

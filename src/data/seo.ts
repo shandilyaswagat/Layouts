@@ -34,8 +34,8 @@ const BASE: Meta[] = [
   },
   {
     path: "/analyst",
-    crumb: "Analyst",
-    title: "Layoutss · Analyst",
+    crumb: "TheAnalyst",
+    title: "Layoutss · TheAnalyst",
     description: "Explore sales trends or build a dashboard from your CSV or Excel file in Layoutss.",
   },
   {

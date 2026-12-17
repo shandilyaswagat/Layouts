@@ -820,32 +820,85 @@
   gap: 12px;
   padding: 18px 0;
 }
-.analyst-page .report-nav nav,
+
+.analyst-page .with-sidebar {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 24px;
+}
+.analyst-page .reports aside {
+  border-right: 1px solid var(--border);
+  padding-right: 14px;
+}
+.analyst-page .report-links {
+  position: sticky;
+  top: 61px;
+  display: grid;
+  gap: 4px;
+  padding-top: 24px;
+}
+.analyst-page .report-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin: 0 10px 9px;
+}
+.analyst-page .report-links button,
 .analyst-page .actions,
+.analyst-page .report-source,
+.analyst-page .report-source span,
 .analyst-page .back-report {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.analyst-page .report-nav nav {
-  gap: 4px;
-}
-.analyst-page .report-nav nav button {
-  padding: 8px 12px;
+.analyst-page .report-links button {
+  padding: 11px 10px;
+  gap: 10px;
   border-radius: 8px;
-  color: var(--quiet);
+  color: var(--secondary);
   font-weight: 500;
 }
-.analyst-page .report-nav nav button:hover {
+.analyst-page .report-links hr {
+  width: 100%;
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.analyst-page .report-links button:hover {
   background: var(--surface);
   color: var(--text);
 }
-.analyst-page .report-nav nav button[aria-current] {
+.analyst-page .report-links button[aria-current] {
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
-.analyst-page .actions button:has(> svg:only-child) {
+.analyst-page .report-source span {
+  margin-left: 6px;
+  font-weight: 500;
+}
+.analyst-page .report-source .btn {
   padding: 0 9px;
+}
+.analyst-page dialog.report-drawer {
+  margin: 0 auto 0 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(272px, 85vw);
+  border-radius: 0 16px 16px 0;
+}
+.analyst-page .report-drawer .report-links {
+  position: static;
+  padding: 16px;
+}
+.analyst-page .report-drawer button {
+  min-height: 44px;
+}
+.analyst-page .report-drawer .report-caption {
+  margin-right: 0;
 }
 .analyst-page .back-report {
   font-weight: 500;
@@ -857,52 +910,28 @@
 .analyst-page .remove {
   opacity: 1;
 }
-@media (max-width: 1000px) {
-  .analyst-page .report-nav nav,
-  .analyst-page .actions {
-    width: 100%;
-  }
-  .analyst-page .actions .importBtn {
-    margin-left: auto;
-  }
-  .analyst-page .report-nav nav {
-    justify-content: space-between;
-  }
-}
 @media (max-width: 760px) {
   .analyst-page .report-nav {
     padding: 12px 0;
-  }
-  .analyst-page .report-nav nav button {
-    font-size: 0.81rem;
-    padding: 8px 4px;
-    min-height: 42px;
-    flex-grow: 1;
+    gap: 6px;
   }
   .analyst-page .actions {
-    gap: 4px;
+    gap: 6px;
   }
   .analyst-page .actions .btn {
-    min-width: 38px;
+    min-width: 40px;
     padding-inline: 6px;
   }
   .analyst-page .actions .importBtn span,
   .analyst-page .actions .export-btn span {
     display: none;
   }
-  .analyst-page .actions .dark {
-    flex-grow: 1;
+  .analyst-page .report-source .btn {
+    min-height: 44px;
   }
 }
-@media (max-width: 360px) {
-  .analyst-page .report-nav nav button {
-    font-size: 0.76rem;
-  }
-  .analyst-page .actions .btn {
-    min-width: 32px;
-    padding-inline: 4px;
-  }
-  .analyst-page .actions .btn:has(> svg:only-child) {
-    padding: 0 6px;
+@media (max-width: 520px) {
+  .analyst-page .report-source span {
+    display: none;
   }
 }
