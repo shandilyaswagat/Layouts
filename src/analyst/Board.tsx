@@ -65,7 +65,7 @@ const fmt = (x: number | null, cash = false) =>
           ? { style: "currency", currency: "USD" }
           : { maximumFractionDigits: 4 },
       );
-function download(name: string, table: string[][]) {
+export function download(name: string, table: string[][]) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob(["\ufeff", csv(table)], { type: "text/csv;charset=utf-8" }),

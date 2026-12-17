@@ -1,9 +1,21 @@
 import { useMedia } from "../lib/useMedia";
 import { Analyst } from "./AskAnalyst";
+import { DatasetReport } from "./DatasetReport";
+import {
+  shortcuts,
+  fieldLabel,
+  type Dataset,
+  type DatasetView,
+} from "./dataset";
 import { Workspace } from "./Workspace";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
 import {
   PanelLeft,
+  Table2,
+  FileSpreadsheet,
+  Hash,
+  Tags,
+  Store,
   Package,
   ShoppingBag,
   Users,
@@ -100,6 +112,10 @@ export default function AnalystPage() {
   const compact = useMedia("(max-width: 1000px)");
   const drawer = useRef<HTMLDialogElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [dataset, setDataset] = useState<Dataset | null>(null);
+  const [view, setView] = useState<DatasetView | null>(null);
+  const [exportView, setExportView] = useState<(() => void) | null>(null);
+  const fields = useMemo(() => (dataset ? shortcuts(dataset) : []), [dataset]);
   const [route, setRoute] = useState(workspaceRoute);
   // Keep the current file or draft mounted during trips to sample reports.
   const [workspace, setWorkspace] = useState(workspaceRoute);
@@ -107,6 +123,7 @@ export default function AnalystPage() {
   useEffect(() => {
     const handle = () => {
       const next = workspaceRoute();
+      setView(null);
       setRoute(next);
       if (next) setWorkspace(next);
       window.scrollTo(0, 0);
@@ -114,8 +131,10 @@ export default function AnalystPage() {
     window.addEventListener("hashchange", handle);
     return () => window.removeEventListener("hashchange", handle);
   }, []);
-  function enter() {
-    location.hash = "data";
+  function showView(value: DatasetView | null) {
+    drawer.current?.close();
+    setView(value);
+    window.scrollTo(0, 0);
   }
 
   const [page, navigate] = useState(0),
@@ -252,11 +271,19 @@ export default function AnalystPage() {
       <PanelLeft />
     </button>
   );
-  const exportAction = route
-    ? route === "#studio"
-      ? exportBoard
-      : null
-    : download;
+  const current = route ? dataset : null;
+  const exploring = current && view !== null;
+  const shortcutsToShow =
+    current && typeof view === "number" && !fields.includes(view)
+      ? [...fields.slice(0, 3), view]
+      : fields;
+  const exportAction = exploring
+    ? exportView
+    : route
+      ? route === "#studio"
+        ? exportBoard
+        : null
+      : download;
   const sidebar = (
     <nav
       className="report-links"
@@ -264,7 +291,19 @@ export default function AnalystPage() {
       id="report-links"
     >
       <div className="report-caption">
-        Sample Store
+        {current ? (
+          <div className="dataset-source min-w-0" title={current.file}>
+            <span className="truncate">
+              {current.file.replace(/\.(csv|xlsx)$/i, "") || current.file}
+            </span>
+            <small className="truncate">
+              {current.sheet || "CSV"} ·{" "}
+              {current.rows.length.toLocaleString("en-US")} rows
+            </small>
+          </div>
+        ) : (
+          "Sample Store"
+        )}
         {compact ? (
           <button
             aria-label="Close sidebar"
@@ -276,51 +315,107 @@ export default function AnalystPage() {
           toggle
         )}
       </div>
-      {nav.map((name, i) => {
-        const Icon = reportIcons[i];
-        return (
+      {current ? (
+        <>
           <button
-            key={name}
-            aria-current={!route && page === i ? "page" : undefined}
+            aria-current={view === "rows" ? "page" : undefined}
+            onClick={() => showView("rows")}
+          >
+            <Table2 /> All rows
+          </button>
+          <div className="field-caption">Explore fields</div>
+          {shortcutsToShow.map((i) => {
+            const col = current.columns[i];
+            const Icon =
+              col.type === "Date"
+                ? CalendarDays
+                : col.type === "Number"
+                  ? Hash
+                  : Tags;
+            return (
+              <button
+                key={i}
+                title={col.name}
+                aria-current={view === i ? "page" : undefined}
+                onClick={() => showView(i)}
+              >
+                <Icon />
+                <span className="truncate">{fieldLabel(col.name)}</span>
+              </button>
+            );
+          })}
+          <hr />
+          <button
             onClick={() => {
               drawer.current?.close();
-              go(i);
+              go(0);
             }}
           >
-            <Icon />
-            {name}
+            <Store />
+            Sample reports
           </button>
-        );
-      })}
-      <hr />
-      <button
-        onClick={() => {
-          drawer.current?.close();
-          open("Saved views");
-        }}
-      >
-        <Bookmark />
-        Saved views
-      </button>
-      <button
-        onClick={() => {
-          drawer.current?.close();
-          open("Dashboard guide");
-        }}
-      >
-        <BookOpen />
-        Dashboard guide
-      </button>
+        </>
+      ) : (
+        <>
+          {nav.map((name, i) => {
+            const Icon = reportIcons[i];
+            return (
+              <button
+                key={name}
+                aria-current={!route && page === i ? "page" : undefined}
+                onClick={() => {
+                  drawer.current?.close();
+                  go(i);
+                }}
+              >
+                <Icon />
+                {name}
+              </button>
+            );
+          })}
+          <hr />
+          <button
+            onClick={() => {
+              drawer.current?.close();
+              open("Saved views");
+            }}
+          >
+            <Bookmark />
+            Saved views
+          </button>
+          <button
+            onClick={() => {
+              drawer.current?.close();
+              open("Dashboard guide");
+            }}
+          >
+            <BookOpen />
+            Dashboard guide
+          </button>
+          {dataset && (
+            <button
+              title={dataset.file}
+              onClick={() => {
+                drawer.current?.close();
+                location.hash = workspace;
+              }}
+            >
+              <FileSpreadsheet />
+              <span className="truncate">{dataset.file}</span>
+            </button>
+          )}
+        </>
+      )}
       <div
         className="report-actions"
         role="group"
         aria-label="Dashboard actions"
       >
         <button
-          aria-current={route === "#data" ? "page" : undefined}
+          aria-current={!exploring && route === "#data" ? "page" : undefined}
           onClick={() => {
-            drawer.current?.close();
-            enter();
+            showView(null);
+            location.hash = "data";
           }}
         >
           <Upload /> Import file
@@ -337,9 +432,9 @@ export default function AnalystPage() {
         </button>
         <button
           className="build-report"
-          aria-current={route === "#studio" ? "page" : undefined}
+          aria-current={!exploring && route === "#studio" ? "page" : undefined}
           onClick={() => {
-            drawer.current?.close();
+            showView(null);
             location.hash = "studio";
           }}
         >
@@ -369,13 +464,23 @@ export default function AnalystPage() {
         )}
         <div className="report-body">
           {workspace && (
-            <div hidden={!route}>
+            <div hidden={!route || !!exploring}>
               <Workspace
+                setDataset={setDataset}
                 studio={workspace === "#studio"}
                 toggle={(compact || collapsed) && toggle}
                 setExportBoard={setExportBoard}
               />
             </div>
+          )}
+          {current && view !== null && (
+            <DatasetReport
+              dataset={current}
+              view={view}
+              selectView={showView}
+              toggle={(compact || collapsed) && toggle}
+              setExport={setExportView}
+            />
           )}
           {!route && (
             <section>

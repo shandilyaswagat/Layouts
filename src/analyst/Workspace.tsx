@@ -1,4 +1,6 @@
-import { useContext, type ReactNode } from "react";
+import { RowsTable } from "./DatasetReport";
+import type { Dataset } from "./dataset";
+import { useContext, useLayoutEffect, type ReactNode } from "react";
 import { Account } from "../lib/account";
 import { recommend } from "./insights";
 import { Board, type ExportSetter } from "./Board";
@@ -9,9 +11,6 @@ import {
   FileSpreadsheet,
   CloudUpload,
   LockKeyhole,
-  ChevronLeft,
-  ChevronRight,
-  Database,
   Trash2,
   Bookmark,
   ChartColumn,
@@ -63,10 +62,12 @@ const empty: Config = {
 };
 export function Workspace({
   studio,
+  setDataset,
   toggle,
   setExportBoard,
 }: {
   studio: boolean;
+  setDataset: (dataset: Dataset | null) => void;
   toggle: ReactNode;
   setExportBoard: ExportSetter;
 }) {
@@ -82,9 +83,7 @@ export function Workspace({
     [saved, reopen] = useState<Item>(),
     [active, activate] = useState(false),
     [result, show] = useState<Result[]>([]);
-  const [query, search] = useState(""),
-    [offset, page] = useState(0),
-    [saving, save] = useState(false),
+  const [saving, save] = useState(false),
     [remove, confirm] = useState<Item>(),
     [pending, wait] = useState(false);
   const input = useRef<HTMLInputElement>(null),
@@ -99,18 +98,18 @@ export function Workspace({
   const numbers = columns
     .map((c, i) => (c.type === "Number" ? i : -1))
     .filter((i) => i >= 0);
-  const needle = query.toLowerCase();
-  const filtered = useMemo(
-    () =>
-      !data?.rows
-        ? []
-        : needle
-          ? data.rows.filter((r) =>
-              r.some((x) => x.toLowerCase().includes(needle)),
-            )
-          : data.rows,
-    [data, needle],
-  );
+  useLayoutEffect(() => {
+    setDataset(
+      file && !config.demo && data?.rows && columns.length
+        ? {
+            file,
+            sheet: /\.xlsx$/i.test(file) ? data.labels[data.index] : "",
+            columns,
+            rows: data.rows,
+          }
+        : null,
+    );
+  }, [file, config.demo, data, columns, setDataset]);
   const max = Math.max(1, ...result.map((x) => Math.abs(x.amount || 0)));
   useEffect(() => {
     const owner = user?.id;
@@ -179,8 +178,6 @@ export function Workspace({
     setRun(undefined);
     warn("");
     setBusy("");
-    search("");
-    page(0);
     save(false);
   }
   function read(source?: File, index: number | string = 0) {
@@ -765,66 +762,7 @@ export function Workspace({
                 ))}
               </div>
             </article>
-            <article>
-              <div className="heading">
-                <h2 className="flex gap-2 items-center">
-                  <Database />
-                  All source rows
-                </h2>
-                <input
-                  className="btn"
-                  placeholder="Search rows…"
-                  value={query}
-                  onChange={(e) => {
-                    search(e.target.value);
-                    page(0);
-                  }}
-                />
-              </div>
-              <div className="gridScroll">
-                <table>
-                  <thead>
-                    <tr>
-                      {columns.map((c) => (
-                        <th key={c.name}>{c.name}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filtered.slice(offset, offset + 12).map((r, i) => (
-                      <tr key={i}>
-                        {r.map((x, j) => (
-                          <td key={j} title={x}>
-                            {x || "—"}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <footer>
-                {filtered.length ? offset + 1 : 0}–
-                {Math.min(offset + 12, filtered.length)} of{" "}
-                {fmt(filtered.length)}
-                <button
-                  className="btn ml-auto"
-                  aria-label="Previous rows"
-                  disabled={!offset}
-                  onClick={() => page(offset - 12)}
-                >
-                  <ChevronLeft />
-                </button>
-                <button
-                  className="btn"
-                  aria-label="Next rows"
-                  disabled={offset + 12 >= filtered.length}
-                  onClick={() => page(offset + 12)}
-                >
-                  <ChevronRight />
-                </button>
-              </footer>
-            </article>
+            <RowsTable columns={columns} rows={data.rows} />
           </div>
         )}
       </section>

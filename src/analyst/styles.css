@@ -905,3 +905,72 @@
     margin-block: 6px;
   }
 }
+
+.analyst-page .dataset-source > * {
+  display: block;
+}
+.analyst-page .dataset-source small,
+.analyst-page .field-caption {
+  color: var(--quiet);
+  font-size: 0.76rem;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+.analyst-page .dataset-source small {
+  margin-top: 2px;
+  font-weight: 400;
+}
+.analyst-page .field-caption {
+  margin: 12px 10px 2px;
+}
+.analyst-page .report-links button .truncate {
+  min-width: 0;
+}
+.analyst-page .dataset-report h1 {
+  overflow-wrap: anywhere;
+}
+.analyst-page .field-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--quiet);
+}
+.analyst-page .dataset-report .barRow {
+  grid-template-columns: minmax(0, 30%) 1fr minmax(48px, 12%);
+}
+.analyst-page .dataset-report .barRow > div {
+  background: var(--surface);
+  border-radius: 5px;
+}
+.analyst-page .dataset-report .barRow i {
+  border-radius: 5px;
+}
+.analyst-page .dataset-report .heading input {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .analyst-page .dataset-report .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .analyst-page .dataset-report .metrics article {
+    padding: 12px 9px;
+  }
+  .analyst-page .dataset-report .metricTitle {
+    font-size: 0.75rem;
+    min-height: 2.8em;
+    align-items: flex-start;
+  }
+  .analyst-page .dataset-report .metrics strong {
+    font-size: clamp(0.86rem, 4.5vw, 1.3rem);
+  }
+  .analyst-page .dataset-report .barRow {
+    grid-template-columns: minmax(0, 38%) 1fr minmax(36px, 14%);
+    gap: 8px;
+  }
+  .analyst-page .dataset-report .barRow span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
