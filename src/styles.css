@@ -13,7 +13,7 @@ body {
 }
 
 body {
-  font-family: "Work Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
+  font-family: "Work Sans Variable", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   transition: background 0.35s ease, color 0.35s ease;
 }
@@ -54,7 +54,7 @@ button {
 }
 
 .mono {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* ---------- keyframes ---------- */
@@ -128,6 +128,9 @@ button {
   color: var(--muted);
 }
 .header-nav a { color: inherit; }
+.header-nav a[aria-current="page"] { color: var(--text); font-weight: 500; }
+.analyst-page { min-height: 65vh; }
+.analyst-page + .footer { margin-top: 48px; }
 
 .header-actions {
   display: flex;
@@ -1488,6 +1491,7 @@ button {
   cursor: pointer;
   transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
 }
+.dock-item:has(span) { width: auto; padding: 0 9px; font-size: 13px; font-weight: 500; }
 .dock-item:hover { color: var(--text); }
 .dock-item:active { transform: scale(0.92); }
 .dock-item.is-active {
@@ -1515,6 +1519,10 @@ button {
     width: max-content;
     margin: 0 auto;
     pointer-events: auto;
+  }
+  @media (max-width: 360px) {
+    .dock-inner { gap: 1px; padding: 5px; }
+    .dock-item { width: 39px; }
   }
   /* Clear the floating dock. */
   .footer-inner { padding-bottom: 96px; }
@@ -1688,7 +1696,7 @@ button {
 }
 .about-block p:last-child { margin-bottom: 0; }
 .about-block code {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
   font-size: 0.88em;
   padding: 1px 5px;
   border-radius: 5px;

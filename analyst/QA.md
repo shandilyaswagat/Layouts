@@ -1,4 +1,4 @@
-# TheAnalyst branch test report
+# Layoutss Analyst branch test report
 
 ## Scope
 
@@ -29,12 +29,12 @@ The importer rejected duplicate column names and a 100,001-row CSV. Tests also c
 
 ## Repeat the checks
 
-Run `npm ci`, `npm test`, `npm run build`, `npm audit` and `npm --prefix analyst audit` from the repository root. Download these files outside the repository.
+Run `npm ci`, `npm test`, `npm run build`, and `npm audit` from the repository root. Download these files outside the repository.
 
 - [penguins.csv](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv) from [Palmer Penguins](https://allisonhorst.github.io/palmerpenguins/)
 - [diamonds.csv](https://raw.githubusercontent.com/tidyverse/ggplot2/main/data-raw/diamonds.csv) from [ggplot2](https://ggplot2.tidyverse.org/reference/diamonds.html)
 - [bikes.zip](https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip) from [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset)
 
-Run `node analyst/tests/public-data.mjs <download-directory>`. It verifies source hashes, profiling, suggested measures and reference values offline. If a hash changes, review the changed dataset before updating expectations.
+Run `node src/analyst/tests/public-data.mjs <download-directory>`. It verifies source hashes, profiling, suggested measures and reference values offline. If a hash changes, review the changed dataset before updating expectations.
 
 For the browser checks, run `npm run preview` and open `/analyst#data`. Import each CSV. Create an XLSX workbook with day and hour sheets from the two bike CSVs, preserving headings and using dates in the daily sheet. Analyze day, click Edit types, switch sheets and analyze hour. For the stress case append the first 46,060 diamonds records without repeating the header. Compare results with the table above. Use a fresh browser profile for storage checks.

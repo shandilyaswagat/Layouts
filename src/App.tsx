@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AboutPage } from "./components/AboutPage";
 import { AiAssist } from "./components/AiAssist";
 import { AiAssistPage } from "./components/AiAssistPage";
@@ -20,6 +20,8 @@ import { useMedia } from "./lib/useMedia";
 import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { useRouter } from "./lib/router";
 import { useReveal } from "./lib/useReveal";
+
+const AnalystPage = lazy(() => import("./analyst/AnalystPage"));
 
 export default function App({ initialPath }: { initialPath?: string } = {}) {
   const { path, navigate } = useRouter(initialPath);
@@ -70,16 +72,23 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
   const detailId = path.startsWith("/layouts/") ? path.slice("/layouts/".length) : null;
   const detail = detailId ? LAYOUTS.find((l) => l.id === detailId) ?? null : null;
   const isLayouts = path === "/layouts";
+  const isAnalyst = path === "/analyst";
   const isAi = path === "/ai-assist";
   const isAbout = path === "/about";
   const isHome = path === "/" || path === "";
-  const known = isHome || isLayouts || isAi || isAbout || !!detail;
+  const known = isHome || isAnalyst || isLayouts || isAi || isAbout || !!detail;
 
   return (
     <>
-      <Header navigate={navigate} flash={flash} onSignIn={() => setSignIn(true)} />
+      <Header path={path} navigate={navigate} flash={flash} onSignIn={() => setSignIn(true)} />
 
-      {detail ? (
+      {isAnalyst ? (
+        <div className="shell analyst-page">
+          <Suspense fallback={<p role="status">Loading dashboard…</p>}>
+            {typeof window !== "undefined" && <AnalystPage />}
+          </Suspense>
+        </div>
+      ) : detail ? (
         <LayoutDetailPage
           layout={detail}
           paletteIndex={pal}

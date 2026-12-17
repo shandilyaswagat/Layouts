@@ -18,12 +18,6 @@ export const GridIcon = () => (
   <svg {...base}><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" /></svg>
 );
 
-export const AnalystIcon = () => (
-  <svg {...base} aria-hidden="true">
-    <path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8" />
-  </svg>
-);
-
 export const SparkIcon = () => (
   <svg {...base}><path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9 12 3.5Z" /></svg>
 );

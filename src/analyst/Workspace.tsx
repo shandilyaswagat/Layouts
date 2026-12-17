@@ -1,5 +1,4 @@
 import { recommend } from "./insights";
-import { Brand, ThemeButton } from "./Identity";
 import { Board } from "./Board";
 import { select } from "./data";
 import { Analyst } from "./AskAnalyst";
@@ -27,7 +26,7 @@ import {
   type Config,
   type Kind,
 } from "./schema.ts";
-import { account, type Account } from "./account.ts";
+import { browserStorage, type LayoutStorage } from "./storage.ts";
 import type { connect } from "./query.ts";
 import "./workspace.css";
 
@@ -48,8 +47,6 @@ const operations: Record<string, string> = {
   min: "Minimum",
   max: "Maximum",
 };
-const message = (e: unknown) =>
-  e instanceof Error ? e.message : "Something went wrong. Try again.";
 const empty: Config = {
   columns: [],
   name: "",
@@ -60,7 +57,7 @@ const empty: Config = {
 };
 export function Workspace({ back }: { back: () => void }) {
   const [dashboardId, setDashboardId] = useState("");
-  const [user, setUser] = useState<Account>(),
+  const [storage, setStorage] = useState<LayoutStorage>(),
     [problem, report] = useState(""),
     [file, setFile] = useState(""),
     [data, preview] = useState<Preview>(),
@@ -100,11 +97,11 @@ export function Workspace({ back }: { back: () => void }) {
   );
   const max = Math.max(1, ...result.map((x) => Math.abs(x.amount || 0)));
   useEffect(() => {
-    account()
-      .then(setUser)
+    browserStorage()
+      .then(setStorage)
       .catch(() =>
         report(
-          "Could not connect to your account. You can still analyze files locally.",
+          "Could not open browser storage. You can still analyze files locally.",
         ),
       );
     return () => reader.current?.terminate();
@@ -217,7 +214,12 @@ export function Workspace({ back }: { back: () => void }) {
         configure({
           name: "",
           columns: d.columns,
-          group: rec.group ?? Math.max(0, d.columns.findIndex(c => c.type === "Date")),
+          group:
+            rec.group ??
+            Math.max(
+              0,
+              d.columns.findIndex((c) => c.type === "Date"),
+            ),
           measure: metric,
           op,
           sheet: d.labels[d.index],
@@ -263,16 +265,16 @@ export function Workspace({ back }: { back: () => void }) {
     if (location.hash === "#studio") demo();
   }, []);
   async function saveBoard(next: Config) {
-    if (!user?.add) throw Error("No account");
+    if (!storage?.add) throw Error("Browser storage unavailable");
     let id = dashboardId;
-    if (id && user.update) await user.update(id, next);
-    else id = await user.add(next);
+    if (id) await storage.update(id, next);
+    else id = await storage.add(next);
     setDashboardId(id);
-    setUser({
-      ...user,
+    setStorage({
+      ...storage,
       items: [
         { id, config: next },
-        ...user.items.filter((item) => item.id !== id),
+        ...storage.items.filter((item) => item.id !== id),
       ],
     });
     configure(next);
@@ -282,7 +284,10 @@ export function Workspace({ back }: { back: () => void }) {
   }
   function edit(i: number, t: Kind) {
     const next = columns.map((c, j) => (i === j ? { ...c, type: t } : c));
-    const m = next[measure]?.type === "Number" ? measure : next.findLastIndex((c) => c.type === "Number");
+    const m =
+      next[measure]?.type === "Number"
+        ? measure
+        : next.findLastIndex((c) => c.type === "Number");
     configure({
       ...config,
       columns: next,
@@ -291,26 +296,32 @@ export function Workspace({ back }: { back: () => void }) {
     });
   }
   async function commit() {
-    if (!user?.add || !config.name.trim()) return;
+    if (!storage?.add || !config.name.trim()) return;
     wait(true);
     warn("");
     try {
       const view = { ...config, dashboard: undefined };
-      const id = await user.add(view);
-      setUser({ ...user, items: [{ id, config: view }, ...user.items] });
+      const id = await storage.add(view);
+      setStorage({
+        ...storage,
+        items: [{ id, config: view }, ...storage.items],
+      });
       save(false);
     } catch {
-      warn("Could not save. Check your account connection and retry.");
+      warn("Could not save. Check browser storage and retry.");
     } finally {
       wait(false);
     }
   }
   async function erase() {
-    if (!user?.remove || !remove) return;
+    if (!storage?.remove || !remove) return;
     wait(true);
     try {
-      await user.remove(remove.id);
-      setUser({ ...user, items: user.items.filter((x) => x.id !== remove.id) });
+      await storage.remove(remove.id);
+      setStorage({
+        ...storage,
+        items: storage.items.filter((x) => x.id !== remove.id),
+      });
       if (saved?.id === remove.id) reset();
       confirm(undefined);
     } catch {
@@ -324,38 +335,11 @@ export function Workspace({ back }: { back: () => void }) {
   const name =
     op === "count" ? "Rows" : operations[op] + " of " + columns[measure]?.name;
   return (
-    <div className="personal">
-      <header>
-        <Brand />
-        <button className="btn" onClick={back}>
-          <LayoutDashboard />
-          Sample Store
+    <main className="personal">
+      <header className="report-nav">
+        <button className="back-report" onClick={back}>
+          <ChevronLeft /> Sample Store
         </button>
-        <div className="crumb">
-          <span>TheAnalyst</span>
-          <ChevronRight />
-          My data
-        </div>
-        <div className="ml-auto truncate">{user?.user}</div>
-        <ThemeButton />
-        {user?.login && (
-          <button
-            className="btn dark"
-            onClick={() => user.login!().catch((e) => report(message(e)))}
-          >
-            {import.meta.env.VITE_SUPABASE_URL
-              ? "Continue with Google"
-              : "Sign in"}
-          </button>
-        )}
-        {user?.logout && (
-          <button
-            className="btn"
-            onClick={() => user.logout!().catch((e) => report(message(e)))}
-          >
-            Sign out
-          </button>
-        )}
       </header>
       <section>
         <input
@@ -445,16 +429,13 @@ export function Workspace({ back }: { back: () => void }) {
                 <Bookmark />
                 Saved dashboards & views
               </h2>
-              {!user?.items.length && (
+              {!storage?.items.length && (
                 <p className="quiet">
-                  {user?.mode === "local" || user?.mode === "visitor"
-                    ? "Layouts saved here are available to anyone using this browser profile."
-                    : user?.add
-                      ? "After you analyze a file, save its column types and chart settings here."
-                      : "Sign in to save and reopen your analysis settings."}
+                  Layouts saved here are available to anyone using this browser
+                  profile.
                 </p>
               )}
-              {user?.items.map((item) => (
+              {storage?.items.map((item) => (
                 <div key={item.id} className="savedRow">
                   <button
                     className="flex items-center gap-3 min-w-0"
@@ -574,7 +555,10 @@ export function Workspace({ back }: { back: () => void }) {
                   <button
                     disabled={!!issues}
                     className="btn dark ml-auto"
-                    onClick={() => activate(true)}
+                    onClick={() => {
+                      window.scrollTo(0, 0);
+                      activate(true);
+                    }}
                   >
                     <ChartColumn />
                     Analyze data
@@ -592,11 +576,6 @@ export function Workspace({ back }: { back: () => void }) {
                 rows={data.rows}
                 engine={run}
                 save={saveBoard}
-                storage={
-                  user?.mode === "site" || user?.mode === "google"
-                    ? "Private account"
-                    : "This browser"
-                }
               />
             )}
             <article>
@@ -624,7 +603,7 @@ export function Workspace({ back }: { back: () => void }) {
                   >
                     Edit types
                   </button>
-                  {user?.add && (
+                  {storage?.add && (
                     <button
                       disabled={!result.length}
                       className="btn dark"
@@ -741,7 +720,8 @@ export function Workspace({ back }: { back: () => void }) {
                       <i
                         style={{
                           width: (Math.abs(amount || 0) / max) * 100 + "%",
-                          background: (amount ?? 0) < 0 ? "var(--bad)" : "var(--accent)",
+                          background:
+                            (amount ?? 0) < 0 ? "var(--bad)" : "var(--accent)",
                         }}
                       />
                     </div>
@@ -813,6 +793,6 @@ export function Workspace({ back }: { back: () => void }) {
           </>
         )}
       </section>
-    </div>
+    </main>
   );
 }

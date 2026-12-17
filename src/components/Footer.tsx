@@ -8,7 +8,7 @@ export function Footer({ navigate }: { navigate: (to: string) => void }) {
         <div className="footer-links">
           <Link to="/layouts" navigate={navigate}>Layouts</Link>
           <Link to="/layouts#palettes" navigate={navigate}>Palettes</Link>
-          <a href="/analyst">TheAnalyst</a>
+          <Link to="/analyst" navigate={navigate}>Analyst</Link>
           <Link to="/ai-assist" navigate={navigate}>AI assist</Link>
           <Link to="/about" navigate={navigate}>About</Link>
         </div>

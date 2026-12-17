@@ -25,8 +25,7 @@ export function SignInModal({ onClose }: { onClose: () => void }) {
               Accounts are not open yet
             </h3>
             <p>
-              Signing in arrives with AI assist. Until then everything here is free to
-              browse, and nothing asks you to make an account.
+              One Layoutss account will cover the library and Analyst. You can use both now. Saved dashboards stay in this browser.
             </p>
           </div>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close">

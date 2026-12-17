@@ -1,6 +1,9 @@
 node_modules
 dist
 *.tsbuildinfo
+/public/analyst/engine.bin
+/public/analyst/engine.js
+# Generated assets left by pre-integration builds
 /analyst/public/engine.bin
 /analyst/public/engine.js
 

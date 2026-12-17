@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Opens on <http://localhost:5173>. Use Node 24 and npm. Installation also installs the locked dependencies in `analyst/` so each app can use its own version of React.
+Opens on <http://localhost:5173>. Use Node 24 and npm.
 
 | Command | What it does |
 |---|---|
@@ -25,14 +25,10 @@ Opens on <http://localhost:5173>. Use Node 24 and npm. Installation also install
 | `npm run build` | Typecheck, build, then prerender every route to `dist/` |
 | `npm run preview` | Serve the built output locally |
 | `npm test` | Run the calculation, import and dashboard tests |
-| `npm run dev:analyst` | Run TheAnalyst with hot reload at the printed URL under `/analyst/` |
-| `npm run build:analyst` | Refresh the dashboard app served by the root dev server |
 
-Both apps run as static files without credentials.
+## Analyst
 
-## TheAnalyst
-
-Open **TheAnalyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The main site builds first, then the analytics build writes its own HTML, scripts and DuckDB worker into `dist/analyst/`. Keep the Vercel project root and output directory unchanged.
+Open **Analyst** from the header, mobile dock or footer. It loads at `/analyst` with sample store data. Use `/analyst#data` for CSV and Excel import or `/analyst#studio` for the sample dashboard builder. The Layoutss router loads the dashboard on demand from `src/analyst/`. The site shares a single React runtime, header, account entry point, mobile dock, favicon and build. When authentication is enabled, use the Layoutss session for every feature.
 
 The spreadsheet stays in the browser. Saved dashboards retain column names, types and chart settings in local storage for the current browser profile and origin. Reattach the file to refresh an imported dashboard. Anyone using that browser profile can see those settings. Account sync is inactive. Dashboard prompts and questions work locally by default. Recommended charts use column types and category counts. In Ask Analyst try “Median sales by region”, “Now by month” or “Compare sales across products”. The builder opens Ask Analyst on the filtered rows.
 
@@ -121,6 +117,7 @@ design already uses the hash for in-page anchors.
 |---|---|
 | `/` | Home |
 | `/layouts` | The full library, with platform filters |
+| `/analyst` | Analyze a spreadsheet or explore the sample dashboard |
 | `/layouts/<id>` | One layout, full page |
 | `/ai-assist` | Coming soon |
 | `/about` | About Layoutss and Talvios |
@@ -149,8 +146,7 @@ description, canonical, Open Graph tags and JSON-LD already in the markup. It
 also writes `sitemap.xml` and `robots.txt` from the same route list, then
 deletes the SSR bundle.
 
-React still takes over on load, so behaviour is identical. Ten routes are
-prerendered: the four pages plus one per layout.
+React still takes over on load, so behaviour is identical. Prerendering covers the five main pages and one page per layout.
 
 **`SITE_URL` in `src/data/seo.ts` must match the domain the site is served
 from.** Canonical tags, Open Graph URLs and the sitemap are all absolute, so a

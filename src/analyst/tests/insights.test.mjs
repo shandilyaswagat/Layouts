@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { compile, initial, interpret } from "../analyst.ts";
 import { recommend, insight } from "../insights.ts";
 import { askGroq } from "../groq.ts";
-import handler from "../../api/analyst.js";
+import handler from "../../../api/analyst.js";
 
 const cols = ["Order ID", "Customer", "Region", "Sales", "Date"].map(
   (name, i) => ({

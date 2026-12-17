@@ -1,12 +1,7 @@
-import "@fontsource-variable/work-sans/index.css";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource-variable/jetbrains-mono/index.css";
 import { Analyst } from "./AskAnalyst";
 import { Workspace } from "./Workspace";
 import { useState, useEffect, useRef, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
 import {
-  PanelLeft,
   ChevronRight,
   ChevronLeft,
   ChevronDown,
@@ -15,10 +10,6 @@ import {
   Download,
   Bookmark,
   LayoutDashboard,
-  ShoppingBag,
-  Users,
-  Package,
-  Store,
   Plus,
   BookOpen,
   ArrowUpRight,
@@ -30,8 +21,6 @@ import {
   ArrowUpDown,
   FileSpreadsheet,
   Info,
-  ChevronsUpDown,
-  Menu,
   Check,
 } from "lucide-react";
 import "./styles.css";
@@ -46,10 +35,8 @@ import {
   type Order,
 } from "./data.ts";
 import { useChartPalette, Ring, Spark, Trend } from "./Charts";
-import { Brand, ThemeButton } from "./Identity";
 
 const nav = ["Overview", "Orders", "Products", "Customers"];
-const icons = [LayoutDashboard, ShoppingBag, Package, Users];
 const period = (m: number) => (m < 0 ? "Full year 2026" : months[m] + " 2026");
 type View = { name: string; region: string; month: number };
 const key = "theanalyst.views.v1";
@@ -96,12 +83,10 @@ function Modal({
     </dialog>
   );
 }
-function App() {
+export default function AnalystPage() {
   const { colors } = useChartPalette();
   const [personal, switchTo] = useState(
-    ["#data", "#studio"].includes(location.hash) ||
-      location.search === "?workspace=1" ||
-      location.hash.includes("access_token="),
+    ["#data", "#studio"].includes(location.hash),
   );
   useEffect(() => {
     const handle = () => {
@@ -112,15 +97,13 @@ function App() {
     return () => window.removeEventListener("hashchange", handle);
   }, []);
   function enter() {
-    menu(false);
     location.hash = "data";
   }
 
   const [page, navigate] = useState(0),
     [month, setMonth] = useState(-1),
     [region, setRegion] = useState("");
-  const [collapsed, toggle] = useState(false),
-    [mobile, menu] = useState(false);
+
   const [bar, setBar] = useState(false),
     [compare, setCompare] = useState(true);
   const [modal, open] = useState(""),
@@ -136,7 +119,6 @@ function App() {
     paginate(0);
     sortBy("");
     direction(false);
-    menu(false);
   }
   function go(i: number) {
     reset();
@@ -219,7 +201,7 @@ function App() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download =
-      "TheAnalyst-" +
+      "Layoutss-" +
       nav[page] +
       "-" +
       period(month) +
@@ -236,7 +218,6 @@ function App() {
   function saveDialog() {
     warn("");
     open("Save view");
-    menu(false);
   }
   if (personal)
     return (
@@ -249,143 +230,65 @@ function App() {
       />
     );
   return (
-    <div className={(collapsed ? "collapsed " : "") + (mobile ? "mobile" : "")}>
-      {mobile && (
-        <button
-          className="shade"
-          aria-label="Close menu"
-          onClick={() => menu(false)}
-        />
-      )}
-      <aside>
-        <Brand />
-        <button className="workspace" onClick={enter}>
-          <span>
-            <Store />
-          </span>
-          Sample Store
-          <ChevronsUpDown className="ml-auto" />
-        </button>
-        <small>Workspace</small>
-        <button
-          className="nav"
-          onClick={() => {
-            menu(false);
-            location.hash = "studio";
-          }}
-        >
-          <LayoutDashboard />
-          Dashboard builder
-        </button>
-        <button className="nav" onClick={enter}>
-          <FileSpreadsheet />
-          My data
-        </button>
-        {nav.map((n, i) => {
-          const Icon = icons[i];
-          return (
-            <button
-              key={n}
-              aria-current={page === i ? "page" : undefined}
-              className={"nav " + (page === i ? "active" : "")}
-              onClick={() => go(i)}
-            >
-              <Icon />
-              {n}
-            </button>
-          );
-        })}
-        <small>
-          Saved views
-          <button aria-label="Save current view" onClick={saveDialog}>
-            <Plus />
-          </button>
-        </small>
-        <div className="overflow-auto">
-          {views.map((v, i) => (
-            <div key={i} className="saved">
-              <button
-                className="nav"
-                onClick={() => {
-                  go(0);
-                  filter(v.month, v.region);
-                }}
-              >
-                <Bookmark />
-                <span className="truncate">{v.name}</span>
-              </button>
-              <button
-                className="remove"
-                aria-label={"Remove " + v.name}
-                onClick={() => {
-                  warn("");
-                  open("Remove " + i);
-                }}
-              >
-                <X />
-              </button>
-            </div>
-          ))}
-        </div>
-        <div className="mt-auto pt-5">
-          <button className="nav" onClick={() => open("Dashboard guide")}>
-            <BookOpen />
-            Dashboard guide
-          </button>
-          <button className="profile" onClick={() => open("Sample Store")}>
-            <b>G</b>
-            <div>
-              Guest user<span>Demo workspace</span>
-            </div>
-            <Info className="ml-auto" />
-          </button>
-        </div>
-      </aside>
+    <>
       <main>
-        <header>
-          <button
-            className="desktop"
-            aria-label="Toggle sidebar"
-            onClick={() => toggle(!collapsed)}
-          >
-            <PanelLeft />
-          </button>
-          <button
-            className="smallMenu"
-            aria-label="Menu"
-            onClick={() => menu(true)}
-          >
-            <Menu />
-          </button>
-          <div className="crumb">
-            <span>TheAnalyst</span>
-            <ChevronRight />
-            {nav[page]}
+        <header className="report-nav">
+          <nav aria-label="Sample store reports">
+            {nav.map((n, i) => (
+              <button
+                key={n}
+                aria-current={page === i ? "page" : undefined}
+                onClick={() => go(i)}
+              >
+                {n}
+              </button>
+            ))}
+          </nav>
+          <div className="actions">
+            <button
+              className="btn"
+              aria-label="Saved views"
+              title="Saved views"
+              onClick={() => open("Saved views")}
+            >
+              <Bookmark />
+            </button>
+            <button
+              className="btn"
+              aria-label="Dashboard guide"
+              title="Dashboard guide"
+              onClick={() => open("Dashboard guide")}
+            >
+              <BookOpen />
+            </button>
+            <button
+              className="btn importBtn"
+              aria-label="Import file"
+              title="Import file"
+              onClick={enter}
+            >
+              <Plus />
+              <span>Import file</span>
+            </button>
+            <button
+              className="btn export-btn"
+              aria-label="Export CSV"
+              title="Export CSV"
+              onClick={download}
+            >
+              <Download />
+              <span>Export CSV</span>
+            </button>
+            <button
+              className="btn dark"
+              onClick={() => {
+                location.hash = "studio";
+              }}
+            >
+              <LayoutDashboard />
+              Build dashboard
+            </button>
           </div>
-          <ThemeButton />
-          <button
-            className="btn importBtn"
-            aria-label="Import file"
-            title="Import file"
-            onClick={enter}
-          >
-            <Plus />
-            <span>Import file</span>
-          </button>
-          <button className="btn export-btn" aria-label="Export CSV" title="Export CSV" onClick={download}>
-            <Download />
-            <span>Export CSV</span>
-          </button>
-          <button
-            className="btn dark"
-            onClick={() => {
-              menu(false);
-              location.hash = "studio";
-            }}
-          >
-            <LayoutDashboard />
-            Build dashboard
-          </button>
         </header>
         <section>
           <div className="heading">
@@ -393,7 +296,7 @@ function App() {
               <h1>{page ? nav[page] : "Sales overview"}</h1>
               <div className="subtitle">
                 <FileSpreadsheet />
-                Sample data <span>·</span>{" "}
+                Sample Store <span>·</span>{" "}
                 {month < 0 ? "Jan – Dec 2026" : period(month)}
               </div>
             </div>
@@ -721,7 +624,41 @@ function App() {
           title={modal.startsWith("Remove") ? "Remove saved view?" : modal}
           close={close}
         >
-          {modal === "Save view" ? (
+          {modal === "Saved views" ? (
+            <>
+              <button className="btn dark mb-4" onClick={saveDialog}>
+                <Plus />
+                Save current view
+              </button>
+              <div className="overflow-auto">
+                {views.map((v, i) => (
+                  <div key={i} className="saved">
+                    <button
+                      className="nav"
+                      onClick={() => {
+                        close();
+                        go(0);
+                        filter(v.month, v.region);
+                      }}
+                    >
+                      <Bookmark />
+                      <span className="truncate">{v.name}</span>
+                    </button>
+                    <button
+                      className="remove"
+                      aria-label={"Remove " + v.name}
+                      onClick={() => {
+                        warn("");
+                        open("Remove " + i);
+                      }}
+                    >
+                      <X />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : modal === "Save view" ? (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -765,15 +702,13 @@ function App() {
           {error && <p>{error}</p>}
         </Modal>
       )}
-    </div>
+    </>
   );
 }
 const headersDetail = ["Date", "Customer", "Product", "Region", "Total"];
 const help: Record<string, string> = {
   "Dashboard guide":
-    "Pick a month or region to filter every card. Click a region again to clear it. Toggle 2025 to hide the comparison line. Select any order for details. Search narrows the table and CSV export only.",
-  "Sample Store":
-    "This demo uses fictional orders in US dollars for 2025 and 2026. The 2026 snapshot is fixed. You are browsing as a guest. Saved views stay on this device.",
+    "Sample Store uses fictional orders in US dollars. Pick a month or region to filter every card. Click a region again to clear it. Toggle 2025 to hide the comparison line. Select any order for details. Search narrows the table and CSV export only.",
   "Total sales":
     "Sum of all matching order amounts in USD. The percentage compares the same period and region in 2025.",
   "Total orders":
@@ -781,4 +716,3 @@ const help: Record<string, string> = {
   "Average order value":
     "Total sales divided by order count, rounded to the nearest cent. The change compares the same period and region in 2025.",
 };
-createRoot(document.getElementById("root")!).render(<App />);

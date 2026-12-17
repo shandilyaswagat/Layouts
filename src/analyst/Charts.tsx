@@ -1,4 +1,4 @@
-import { useIsDark } from "../src/lib/theme";
+import { useIsDark } from "../lib/theme";
 import { useEffect, useRef } from "react";
 import { init, use, graphic, type EChartsCoreOption } from "echarts/core";
 import { LineChart, BarChart, PieChart } from "echarts/charts";

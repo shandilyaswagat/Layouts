@@ -1,23 +1,23 @@
-.studio {
+.analyst-page .studio {
   min-width: 0;
   padding-bottom: 16px;
 }
-.boardTools,
-.generate,
-.tileHead,
-.tileFoot {
+.analyst-page .boardTools,
+.analyst-page .generate,
+.analyst-page .tileHead,
+.analyst-page .tileFoot {
   display: flex;
   gap: 9px;
   align-items: center;
 }
-.boardTools {
+.analyst-page .boardTools {
   flex-wrap: wrap;
 }
-.boardTools > svg,
-.generate > svg {
+.analyst-page .boardTools > svg,
+.analyst-page .generate > svg {
   color: var(--accent-ink);
 }
-.boardName {
+.analyst-page .boardName {
   min-width: 135px;
   flex: 1;
   font-size: 1.19rem;
@@ -27,23 +27,23 @@
   border-radius: 7px;
   letter-spacing: -0.035em;
 }
-.boardName:hover,
-.boardName:focus {
+.analyst-page .boardName:hover,
+.analyst-page .boardName:focus {
   background: var(--card);
   border-color: var(--border);
 }
-.studio .subnote,
-.tileFoot,
-.toolbar span,
-.studio [role="status"] {
+.analyst-page .studio .subnote,
+.analyst-page .tileFoot,
+.analyst-page .toolbar span,
+.analyst-page .studio [role="status"] {
   color: var(--quiet);
   font-size: 0.79rem;
   line-height: 1.6;
 }
-.studio .subnote {
+.analyst-page .studio .subnote {
   margin-top: 5px;
 }
-.generate {
+.analyst-page .generate {
   margin-top: 19px;
   padding: 9px 11px 9px 15px;
   background: var(--card);
@@ -51,66 +51,66 @@
   border: 1px solid var(--border);
   box-shadow: 0 2px 8px #00000006;
 }
-.generate input {
+.analyst-page .generate input {
   flex: 1;
   outline: none;
   min-width: 100px;
 }
-.generate:focus-within {
+.analyst-page .generate:focus-within {
   border-color: var(--accent);
 }
-.studio pre {
+.analyst-page .studio pre {
   max-height: 160px;
   overflow: auto;
 }
-.toolbar {
+.analyst-page .toolbar {
   margin: 19px 0 14px;
 }
-.studio [role="status"] {
+.analyst-page .studio [role="status"] {
   margin: 6px 0 13px;
   color: var(--accent-ink);
 }
-.tiles {
+.analyst-page .tiles {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
 }
-.tile {
+.analyst-page .tile {
   display: flex;
   flex-direction: column;
   padding: 16px 18px 13px;
   border-radius: 12px;
 }
-.tileHead {
+.analyst-page .tileHead {
   gap: 4px;
 }
-.tileHead span {
+.analyst-page .tileHead span {
   color: var(--quiet);
   cursor: grab;
 }
-.tileHead h2 {
+.analyst-page .tileHead h2 {
   font-size: 0.95rem;
   flex: 1;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
 }
-.tileHead button,
-.tileFoot button {
+.analyst-page .tileHead button,
+.analyst-page .tileFoot button {
   padding: 4px;
   color: var(--quiet);
   border-radius: 5px;
 }
-.tileHead button:hover,
-.tileFoot button:hover {
+.analyst-page .tileHead button:hover,
+.analyst-page .tileFoot button:hover {
   background: var(--surface);
 }
-.tileHead button svg,
-.tileFoot button svg {
+.analyst-page .tileHead button svg,
+.analyst-page .tileFoot button svg {
   width: 15px;
   height: 15px;
 }
-.tile .stat {
+.analyst-page .tile .stat {
   display: block;
   margin: 13px 0 9px;
   font-size: clamp(1.38rem, 2.2vw, 2rem);
@@ -118,105 +118,105 @@
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
-.tileFoot {
+.analyst-page .tileFoot {
   justify-content: space-between;
   margin-top: auto;
   padding-top: 4px;
 }
-.tileGraph,
-.tileTable {
+.analyst-page .tileGraph,
+.analyst-page .tileTable {
   height: 210px;
   overflow: auto;
   margin: 10px 0;
 }
-.tileTable td,
-.tileTable th {
+.analyst-page .tileTable td,
+.analyst-page .tileTable th {
   padding: 6px 9px;
 }
-.tileEdit form {
+.analyst-page .tileEdit form {
   display: grid;
   padding: 24px;
   gap: 13px;
 }
-.tileEdit label {
+.analyst-page .tileEdit label {
   display: grid;
   gap: 4px;
   font-size: 0.84rem;
   color: var(--secondary);
 }
-.personal .tileEdit select {
+.analyst-page .personal .tileEdit select {
   max-width: 100%;
   width: 100%;
 }
-.tileEdit input {
+.analyst-page .tileEdit input {
   min-width: 0;
 }
-.demoStart {
+.analyst-page .demoStart {
   justify-self: center;
 }
 @media (max-width: 880px) {
-  .tiles {
+  .analyst-page .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .tile {
+  .analyst-page .tile {
     grid-column: span 1 !important;
   }
-  .tile:has(.tileGraph),
-  .tile:has(.tileTable) {
+  .analyst-page .tile:has(.tileGraph),
+  .analyst-page .tile:has(.tileTable) {
     grid-column: span 2 !important;
   }
-  .generate {
+  .analyst-page .generate {
     flex-wrap: wrap;
   }
-  .boardName {
+  .analyst-page .boardName {
     min-width: 60%;
   }
 }
 @media (max-width: 600px) {
-  .tiles {
+  .analyst-page .tiles {
     display: flex;
     flex-direction: column;
   }
-  .generate input {
+  .analyst-page .generate input {
     min-width: 80%;
     height: 35px;
   }
-  .toolbar {
+  .analyst-page .toolbar {
     gap: 7px;
   }
-  .toolbar select {
+  .analyst-page .toolbar select {
     max-width: 130px;
   }
-  .boardName {
+  .analyst-page .boardName {
     min-width: 80%;
   }
-  .demoStart {
+  .analyst-page .demoStart {
     max-width: 100%;
     white-space: normal;
     height: auto;
     min-height: 40px;
   }
-  .tileGraph {
+  .analyst-page .tileGraph {
     height: 185px;
   }
-  .personal .studio .toolbar select {
+  .analyst-page .personal .studio .toolbar select {
     max-width: 138px;
   }
-  .tileEdit {
+  .analyst-page .tileEdit {
     max-height: 90dvh;
   }
 }
 
-.recommendations {
+.analyst-page .recommendations {
   margin-top: 12px;
   font-size: 0.86rem;
 }
-.recommendations summary {
+.analyst-page .recommendations summary {
   color: var(--accent-ink);
   cursor: pointer;
   font-weight: 500;
 }
-.recommendations > div {
+.analyst-page .recommendations > div {
   margin-top: 10px;
   padding: 12px 14px;
   border: 1px solid var(--border);
@@ -229,11 +229,11 @@
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
-.recommendations p {
+.analyst-page .recommendations p {
   color: var(--quiet);
   margin-top: 3px;
 }
-.recommendations .btn:disabled {
+.analyst-page .recommendations .btn:disabled {
   opacity: 1;
   color: var(--quiet);
   background: var(--surface);

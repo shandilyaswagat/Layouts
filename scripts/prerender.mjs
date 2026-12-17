@@ -209,10 +209,6 @@ ${ROUTES.map((r) => {
     "  </url>",
   ].join("\n");
 }).join("\n")}
-  <url>
-    <loc>${SITE_URL}/analyst</loc>
-    <lastmod>${lastmod}</lastmod>
-  </url>
 </urlset>
 `;
 

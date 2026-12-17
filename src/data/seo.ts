@@ -33,6 +33,12 @@ const BASE: Meta[] = [
       "Every grid in the library, with spacing and tile sizes worked out. Filter by Power BI, Tableau, Excel or web, and preview each one in six palettes.",
   },
   {
+    path: "/analyst",
+    crumb: "Analyst",
+    title: "Layoutss · Analyst",
+    description: "Explore sales trends or build a dashboard from your CSV or Excel file in Layoutss.",
+  },
+  {
     path: "/ai-assist",
     crumb: "AI assist",
     title: "AI assist, coming soon · Layoutss",

@@ -1,13 +1,13 @@
-.btn.askBtn {
+.analyst-page .btn.askBtn {
   background: var(--accent-soft);
   color: var(--accent-ink);
   border-color: var(--accent-edge);
   height: 37px;
 }
-.btn.askBtn:hover {
+.analyst-page .btn.askBtn:hover {
   background: var(--hover);
 }
-dialog.analyst {
+.analyst-page dialog.analyst {
   width: min(1050px, 96vw);
   max-width: 96vw;
   max-height: 95dvh;
@@ -15,38 +15,38 @@ dialog.analyst {
   overflow: hidden;
   text-align: left;
 }
-.analystBody {
+.analyst-page .analystBody {
   display: flex;
   flex-direction: column;
   height: min(710px, 93dvh);
   background: var(--card);
 }
-.analystHeader,
-.dataset,
-.mark,
-.resultTitle,
-.field,
-.askField,
-.privacy,
-.reply,
-.reply button,
-.scope {
+.analyst-page .analystHeader,
+.analyst-page .dataset,
+.analyst-page .mark,
+.analyst-page .resultTitle,
+.analyst-page .field,
+.analyst-page .askField,
+.analyst-page .privacy,
+.analyst-page .reply,
+.analyst-page .reply button,
+.analyst-page .scope {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.analystHeader {
+.analyst-page .analystHeader {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
 }
-.mark {
+.analyst-page .mark {
   padding: 7px;
   color: var(--accent-ink);
   border-radius: 9px;
   background: var(--accent-soft);
 }
-.dataset,
-.scope {
+.analyst-page .dataset,
+.analyst-page .scope {
   font-size: 0.8rem;
   color: var(--quiet);
   white-space: nowrap;
@@ -54,55 +54,55 @@ dialog.analyst {
   text-overflow: ellipsis;
   max-width: 50%;
 }
-.dataset {
+.analyst-page .dataset {
   border-left: 1px solid var(--border);
   margin-left: 8px;
   padding-left: 15px;
 }
-.scope {
+.analyst-page .scope {
   display: none;
 }
-.split {
+.analyst-page .split {
   display: grid;
   grid-template-columns: minmax(340px, 40%) minmax(0, 1fr);
   flex: 1;
   min-height: 0;
 }
-.talk {
+.analyst-page .talk {
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--border);
   min-height: 0;
 }
-.thread,
-.output {
+.analyst-page .thread,
+.analyst-page .output {
   overflow: auto;
   overflow-wrap: anywhere;
   padding: 25px;
 }
-.thread {
+.analyst-page .thread {
   flex: 1;
 }
-.analyst h2 {
+.analyst-page .analyst h2 {
   font-size: 1.08rem;
 }
-.analyst p {
+.analyst-page .analyst p {
   margin: 8px 0 20px;
   color: var(--quiet);
   font-size: 0.87rem;
   line-height: 1.55;
 }
-.output {
+.analyst-page .output {
   background: var(--surface);
 }
-.ideas {
+.analyst-page .ideas {
   display: flex;
   gap: 7px;
   flex-wrap: wrap;
   margin-top: 20px;
 }
-.ideas button,
-.reply button {
+.analyst-page .ideas button,
+.analyst-page .reply button {
   background: var(--card);
   border: 1px solid var(--border);
   padding: 8px 12px;
@@ -111,11 +111,11 @@ dialog.analyst {
   font-size: 0.84rem;
   color: var(--secondary);
 }
-.ideas button:hover,
-.field:hover {
+.analyst-page .ideas button:hover,
+.analyst-page .field:hover {
   background: var(--surface);
 }
-.analyst .field {
+.analyst-page .analyst .field {
   font-size: 0.88rem;
   display: flex;
   background: var(--card);
@@ -127,49 +127,49 @@ dialog.analyst {
   margin-bottom: 6px;
   white-space: normal;
 }
-.analyst button.field:hover {
+.analyst-page .analyst button.field:hover {
   border-color: var(--accent);
 }
-.field span {
+.analyst-page .field span {
   margin-left: auto;
   color: var(--quiet);
   font-size: 0.8rem;
 }
-.composer {
+.analyst-page .composer {
   padding: 14px 20px;
 }
-.askField {
+.analyst-page .askField {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 13px;
   padding: 8px 8px 8px 14px;
   box-shadow: 0 2px 5px #00000008;
 }
-.askField:focus-within {
+.analyst-page .askField:focus-within {
   border-color: var(--accent);
 }
-.askField input {
+.analyst-page .askField input {
   flex: 1;
   min-width: 0;
   outline: none;
 }
-.askField button {
+.analyst-page .askField button {
   border-radius: 9px;
   background: var(--text);
   padding: 9px;
   color: var(--bg);
 }
-.privacy {
+.analyst-page .privacy {
   margin: 10px 0 0;
   font-size: 0.765rem;
   color: var(--quiet);
   gap: 6px;
 }
-.privacy button {
+.analyst-page .privacy button {
   margin-left: auto;
   color: var(--accent-ink);
 }
-.bubble {
+.analyst-page .bubble {
   width: fit-content;
   max-width: 92%;
   margin: 0 0 18px auto;
@@ -177,63 +177,63 @@ dialog.analyst {
   border-radius: 14px 14px 2px 14px;
   padding: 10px 14px;
 }
-.reply {
+.analyst-page .reply {
   align-items: flex-start;
   line-height: 1.55;
   margin-bottom: 25px;
 }
-.reply > svg {
+.analyst-page .reply > svg {
   color: var(--accent-ink);
   margin-top: 2px;
 }
-.reply button {
+.analyst-page .reply button {
   margin-top: 10px;
 }
-.reply button[aria-pressed="true"] {
+.analyst-page .reply button[aria-pressed="true"] {
   color: var(--accent-ink);
   border-color: var(--accent-edge);
   background: var(--accent-soft);
 }
-.resultTitle {
+.analyst-page .resultTitle {
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.answer {
+.analyst-page .answer {
   display: block;
   margin-top: 30px;
   font-size: 2.35rem;
   letter-spacing: -0.05em;
   font-weight: 620;
 }
-.answerBars {
+.analyst-page .answerBars {
   padding: 20px 20px 2px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
-.answerBars > div {
+.analyst-page .answerBars > div {
   margin-bottom: 20px;
 }
-.answerBars > div > div {
+.analyst-page .answerBars > div > div {
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
-.answerBars b {
+.analyst-page .answerBars b {
   font-weight: 570;
 }
-.answerBars span {
+.analyst-page .answerBars span {
   margin-top: 6px;
   display: block;
   background: var(--surface);
   border-radius: 4px;
 }
-.answerBars i {
+.analyst-page .answerBars i {
   display: block;
   height: 12px;
   border-radius: 4px;
 }
-.analyst pre {
+.analyst-page .analyst pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 0.81rem;
@@ -245,62 +245,62 @@ dialog.analyst {
   line-height: 1.65;
   margin: 12px 0;
 }
-.analyst h3 {
+.analyst-page .analyst h3 {
   font-weight: 600;
   margin: 20px 0 10px;
 }
-.analyst th,
-.analyst td {
+.analyst-page .analyst th,
+.analyst-page .analyst td {
   text-align: left;
   padding: 11px;
   background: var(--card);
   cursor: default;
 }
-.review {
+.analyst-page .review {
   max-height: 32dvh;
   overflow: auto;
   margin-bottom: 12px;
 }
-.review button {
+.analyst-page .review button {
   display: inline-flex;
   margin: 8px 5px 0 0;
 }
 @media (max-width: 780px) {
-  .analystHeader {
+  .analyst-page .analystHeader {
     padding: 10px 12px;
     gap: 6px;
   }
-  .dataset {
+  .analyst-page .dataset {
     display: none;
   }
-  .scope {
+  .analyst-page .scope {
     display: flex;
     max-width: 100%;
     margin-bottom: 8px;
     white-space: normal;
   }
-  .split {
+  .analyst-page .split {
     display: flex;
     flex-direction: column;
     overflow: auto;
   }
-  .talk {
+  .analyst-page .talk {
     display: contents;
   }
-  .thread,
-  .output {
+  .analyst-page .thread,
+  .analyst-page .output {
     padding: 16px;
     overflow: visible;
     flex: none;
   }
-  .thread {
+  .analyst-page .thread {
     order: 1;
   }
-  .output {
+  .analyst-page .output {
     order: 2;
     flex: 1;
   }
-  .composer {
+  .analyst-page .composer {
     order: 3;
     position: sticky;
     bottom: 0;
@@ -308,53 +308,53 @@ dialog.analyst {
     border-top: 1px solid var(--border);
     padding: 10px 13px;
   }
-  .ideas {
+  .analyst-page .ideas {
     margin-top: 7px;
   }
-  .reply {
+  .analyst-page .reply {
     margin-bottom: 10px;
   }
-  .analyst h2 {
+  .analyst-page .analyst h2 {
     font-size: 1rem;
   }
-  .analyst .btn {
+  .analyst-page .analyst .btn {
     font-size: 0.8rem;
   }
-  .analystHeader .btn {
+  .analyst-page .analystHeader .btn {
     padding: 0 7px;
   }
 }
 
-.privacy button {
+.analyst-page .privacy button {
   font-weight: 600;
   min-height: 32px;
 }
-.groqSettings {
+.analyst-page .groqSettings {
   padding-top: 14px;
   font-size: 0.84rem;
   max-height: 42dvh;
   overflow: auto;
 }
-.groqSettings label {
+.analyst-page .groqSettings label {
   font-weight: 600;
 }
-.analyst .groqSettings p {
+.analyst-page .analyst .groqSettings p {
   font-size: 0.8rem;
   margin: 6px 0;
 }
-.groqSettings input {
+.analyst-page .groqSettings input {
   width: 100%;
   padding: 9px;
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-.groqSettings div {
+.analyst-page .groqSettings div {
   display: flex;
   gap: 8px;
   align-items: center;
   margin-top: 10px;
 }
-.groqSettings a {
+.analyst-page .groqSettings a {
   color: var(--accent-ink);
   margin-right: auto;
   text-decoration: underline;

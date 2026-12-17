@@ -2,12 +2,13 @@ import { Link } from "./Link";
 import { useTheme } from "../lib/theme";
 
 type Props = {
+  path: string;
   navigate: (to: string) => void;
   flash: (msg: string) => void;
   onSignIn: () => void;
 };
 
-export function Header({ navigate, flash, onSignIn }: Props) {
+export function Header({ path, navigate, flash, onSignIn }: Props) {
   const { accentName, toggle, cycleAccent } = useTheme();
 
   return (
@@ -29,11 +30,11 @@ export function Header({ navigate, flash, onSignIn }: Props) {
         </div>
 
         <nav className="header-nav">
-          <Link to="/" navigate={navigate}>Home</Link>
-          <Link to="/layouts" navigate={navigate}>Layouts</Link>
-          <a href="/analyst">TheAnalyst</a>
-          <Link to="/ai-assist" navigate={navigate}>AI assist</Link>
-          <Link to="/about" navigate={navigate}>About</Link>
+          <Link to="/" navigate={navigate} current={path === "/"}>Home</Link>
+          <Link to="/layouts" navigate={navigate} current={path === "/layouts"}>Layouts</Link>
+          <Link to="/analyst" navigate={navigate} current={path === "/analyst"}>Analyst</Link>
+          <Link to="/ai-assist" navigate={navigate} current={path === "/ai-assist"}>AI assist</Link>
+          <Link to="/about" navigate={navigate} current={path === "/about"}>About</Link>
         </nav>
 
         <div className="header-actions">

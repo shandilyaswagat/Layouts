@@ -12,7 +12,7 @@ export async function connect(
   columns: Column[],
   signal: AbortSignal,
 ) {
-  const response = await fetch(import.meta.env.BASE_URL + "engine.bin", {
+  const response = await fetch("/analyst/engine.bin", {
     signal,
   });
   if (!response.ok || !response.body)
@@ -23,7 +23,7 @@ export async function connect(
   const url = URL.createObjectURL(
     new Blob([wasm], { type: "application/wasm" }),
   );
-  const worker = new Worker(import.meta.env.BASE_URL + "engine.js");
+  const worker = new Worker("/analyst/engine.js");
   const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
   const dispose = () => {
     worker.terminate();

@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 
-/**
- * Two pages, so a hand rolled router rather than a dependency. Real paths
- * rather than hashes, because the design's in page anchors already use the
- * hash. Needs the SPA rewrite in vercel.json to survive a hard refresh.
- */
+const routePath = () => window.location.pathname.replace(/\/$/, "") || "/";
 export function useRouter(initialPath?: string) {
   const [path, setPath] = useState(
     () =>
-      initialPath ?? (typeof window === "undefined" ? "/" : window.location.pathname),
+      initialPath ?? (typeof window === "undefined" ? "/" : routePath()),
   );
 
   useEffect(() => {
-    const onPop = () => setPath(window.location.pathname);
+    const onPop = () => setPath(routePath());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -21,11 +17,13 @@ export function useRouter(initialPath?: string) {
     (to: string) => {
       const [target, hash] = to.split("#");
       const nextPath = target || "/";
-      const samePage = nextPath === window.location.pathname;
+      const samePage = nextPath === routePath();
 
       if (!samePage) {
         window.history.pushState({}, "", to);
         setPath(nextPath);
+      } else if (nextPath === "/analyst" && !hash && window.location.hash) {
+        window.location.hash = "";
       } else if (hash) {
         window.history.replaceState({}, "", to);
       }

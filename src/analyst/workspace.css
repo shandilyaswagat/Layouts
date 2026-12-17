@@ -1,16 +1,15 @@
-.personal {
-  min-height: 100dvh;
-  background: var(--surface);
+.analyst-page .personal {
+  min-height: 60vh;
 }
-.personal header,
-.personal article {
+.analyst-page .personal header,
+.analyst-page .personal article {
   background: var(--card);
 }
-.personal section {
+.analyst-page .personal section {
   max-width: 1180px;
-  padding-top: 44px;
+  padding-top: 32px;
 }
-.personal select {
+.analyst-page .personal select {
   position: static;
   opacity: 1;
   width: auto;
@@ -22,7 +21,7 @@
   appearance: auto;
   color: var(--text);
 }
-.dropzone {
+.analyst-page .dropzone {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,7 +32,7 @@
   border: 1.5px dashed var(--quiet);
   border-radius: 14px;
 }
-.dropzone > span {
+.analyst-page .dropzone > span {
   display: grid;
   place-items: center;
   border-radius: 16px;
@@ -43,39 +42,39 @@
   color: var(--accent-ink);
   margin-bottom: 8px;
 }
-.dropzone > span svg {
+.analyst-page .dropzone > span svg {
   width: 30px;
   height: 30px;
 }
-.dropzone h2 {
+.analyst-page .dropzone h2 {
   font-size: 1.25rem;
 }
-.dropzone:hover {
+.analyst-page .dropzone:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
-.dropzone b {
+.analyst-page .dropzone b {
   margin-top: 14px;
 }
-.personal p,
-.savedRow > span,
-.controls label {
+.analyst-page .personal p,
+.analyst-page .savedRow > span,
+.analyst-page .controls label {
   color: var(--quiet);
   font-size: 0.875rem;
 }
-.personal .quiet {
+.analyst-page .personal .quiet {
   margin: 10px 0 18px;
 }
-.personal [role="alert"],
-.bad {
+.analyst-page .personal [role="alert"],
+.analyst-page .bad {
   color: var(--bad);
   background: var(--bad-soft);
   padding: 10px;
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
-.savedRow,
-.controls {
+.analyst-page .savedRow,
+.analyst-page .controls {
   display: flex;
   align-items: center;
   gap: 15px;
@@ -83,27 +82,27 @@
   margin-top: 16px;
   padding-top: 16px;
 }
-.controls {
+.analyst-page .controls {
   flex-wrap: wrap;
 }
-.controls label {
+.analyst-page .controls label {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-.controls input {
+.analyst-page .controls input {
   width: min(235px, 100%);
 }
-.savedRow > span {
+.analyst-page .savedRow > span {
   white-space: nowrap;
 }
-.gridScroll {
+.analyst-page .gridScroll {
   overflow: auto;
   max-height: 550px;
 }
-.personal td,
-.personal th {
+.analyst-page .personal td,
+.analyst-page .personal th {
   text-align: left;
   max-width: 250px;
   overflow: hidden;
@@ -111,64 +110,63 @@
   padding: 12px;
   cursor: default;
 }
-.personal td {
+.analyst-page .personal td {
   font-weight: 400;
 }
-.personal th select {
+.analyst-page .personal th select {
   display: block;
   margin: 7px 0;
   min-width: 115px;
 }
-.personal th {
+.analyst-page .personal th {
   position: sticky;
   top: 0;
 }
-.bars {
+.analyst-page .bars {
   border-top: 1px solid var(--line);
   margin-top: 22px;
   padding: 20px 0 8px;
   overflow-wrap: anywhere;
 }
-.barRow {
+.analyst-page .barRow {
   display: grid;
   grid-template-columns: 20% 1fr minmax(70px, 18%);
   gap: 15px;
   margin-top: 13px;
   align-items: center;
 }
-.barRow i {
+.analyst-page .barRow i {
   display: block;
   height: 18px;
   border-radius: 0 5px 5px 0;
 }
-.barRow b {
+.analyst-page .barRow b {
   font-weight: 550;
   text-align: right;
 }
 @media (max-width: 720px) {
-  .personal section {
+  .analyst-page .personal section {
     padding-top: 25px;
   }
-  .personal .crumb,
-  .personal header .truncate,
-  .importBtn span {
+  .analyst-page .personal header .truncate,
+  .analyst-page .importBtn span {
     display: none;
   }
-  .personal header {
+  .analyst-page .personal header {
     justify-content: space-between;
   }
-  .personal .subtitle {
+  .analyst-page .personal .subtitle {
     font-size: 0.77rem;
   }
-  .barRow {
+  .analyst-page .barRow {
     font-size: 0.8rem;
     gap: 8px;
     grid-template-columns: 28% 1fr 24%;
   }
-  .personal .controls p {
+  .analyst-page .personal .controls p {
     font-size: 0.8rem;
   }
-  .personal h1 {
+  .analyst-page .personal h1 {
     max-width: 78vw;
   }
 }

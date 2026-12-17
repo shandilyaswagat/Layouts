@@ -1,4 +1,4 @@
-import { AnalystIcon, GridIcon, HomeIcon, InfoIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
+import { GridIcon, HomeIcon, InfoIcon, MoonIcon, SparkIcon, SunIcon } from "./icons";
 import { useTheme } from "../lib/theme";
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
 const ITEMS = [
   { label: "Home", to: "/", match: "/", Icon: HomeIcon },
   { label: "Layouts", to: "/layouts", match: "/layouts", Icon: GridIcon },
-  { label: "TheAnalyst", to: "/analyst", match: "/analyst", Icon: AnalystIcon },
+  { label: "Analyst", to: "/analyst", match: "/analyst", Icon: null },
   { label: "AI assist", to: "/ai-assist", match: "/ai-assist", Icon: SparkIcon },
   { label: "About", to: "/about", match: "/about", Icon: InfoIcon },
 ];
@@ -21,11 +21,7 @@ export function BottomDock({ path, navigate }: Props) {
   return (
     <nav className="dock" aria-label="Mobile">
       <div className="dock-inner">
-        {ITEMS.map(({ label, to, match, Icon }) => to === "/analyst" ? (
-          <a key={label} className="dock-item" href={to} aria-label={label} title={label}>
-            <Icon />
-          </a>
-        ) : (
+        {ITEMS.map(({ label, to, match, Icon }) => (
           <button
             key={label}
             type="button"
@@ -34,7 +30,7 @@ export function BottomDock({ path, navigate }: Props) {
             className={`dock-item${match && path === match ? " is-active" : ""}`}
             onClick={() => navigate(to)}
           >
-            <Icon />
+            {Icon ? <Icon /> : <span>{label}</span>}
           </button>
         ))}
         <span className="dock-sep" aria-hidden="true" />

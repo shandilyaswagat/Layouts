@@ -46,7 +46,6 @@ type Props = {
   rows: string[][];
   engine: Engine;
   save: (next: Config) => Promise<void>;
-  storage: string;
 };
 const fmt = (x: number | null, cash = false) =>
   x == null
@@ -372,7 +371,7 @@ function Editor({
     </dialog>
   );
 }
-export function Board({ config, rows, engine, save, storage }: Props) {
+export function Board({ config, rows, engine, save }: Props) {
   const cols = config.columns;
   const recommended = useMemo(() => recommend(cols, rows), [cols, rows]);
   const [cards, set] = useState<Card[]>(
@@ -456,9 +455,9 @@ export function Board({ config, rows, engine, save, storage }: Props) {
     wait(true);
     try {
       await save({ ...config, name: name.trim(), dashboard: cards });
-      notify("Saved · " + storage);
+      notify("Saved in this browser");
     } catch {
-      notify("Could not save. Check your connection or browser storage.");
+      notify("Could not save. Check browser storage.");
     } finally {
       wait(false);
     }
@@ -519,11 +518,8 @@ export function Board({ config, rows, engine, save, storage }: Props) {
         </button>
       </div>
       <div className="subnote">
-        Saves layout, titles and column settings to{" "}
-        {storage === "Private account"
-          ? "your private account"
-          : "this browser only"}
-        . Rows and filter values stay in this tab.
+        Saves layout, titles and column settings in this browser only. Rows and
+        filter values stay in this tab.
       </div>
       <form
         className="generate"
