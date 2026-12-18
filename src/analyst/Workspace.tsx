@@ -1,3 +1,4 @@
+import { formatValue } from "./format";
 import { validate } from "./analyst.ts";
 import { RowsTable } from "./DatasetReport";
 import type { Dataset } from "./dataset";
@@ -6,7 +7,6 @@ import { Account } from "../lib/account";
 import { recommend } from "./insights";
 import { Board, type ExportSetter } from "./Board";
 import { select } from "./data";
-import { Analyst } from "./AskAnalyst";
 import { useState, useEffect, useRef, useMemo, type ChangeEvent } from "react";
 import {
   FileSpreadsheet,
@@ -113,7 +113,7 @@ export function Workspace({
         : null,
     );
   }, [file, config.demo, data, columns, setDataset]);
-  const max = Math.max(1, ...result.map((x) => Math.abs(x.amount || 0)));
+  const max = Math.max(0, ...result.map((x) => Math.abs(x.amount || 0))) || 1;
   useEffect(() => {
     const owner = user?.id;
     (owner && client ? accountStorage(client, owner) : browserStorage())
@@ -669,15 +669,7 @@ export function Workspace({
             <article>
               <div className="heading">
                 <h2>Explore all rows</h2>
-                {run && (
-                  <Analyst
-                    source={file}
-                    columns={columns}
-                    rows={data.rows}
-                    engine={run}
-                  />
-                )}
-                <div className="flex gap-2">
+                <div className="flex gap-2 explore-actions">
                   <button
                     className="btn"
                     onClick={() => {
@@ -743,7 +735,7 @@ export function Workspace({
                   </p>
                 </form>
               )}
-              <div className="controls">
+              <div className="controls group-controls">
                 <label>
                   Group by
                   <select
@@ -796,30 +788,48 @@ export function Workspace({
                   </label>
                 )}
               </div>
-              <div className="bars">
+              <div className="group-summary">
                 <h2>
                   {name} by {columns[group].name}
                 </h2>
-                <p className="quiet">
-                  Top 10 groups · All {fmt(data.rows.length)} rows
+                <p className="quiet" role="status">
+                  {!result.length ? (
+                    busy || error || "Preparing results…"
+                  ) : (
+                    <>
+                      {result.length === 10
+                        ? "Top 10 groups"
+                        : fmt(result.length) +
+                          (result.length === 1 ? " group" : " groups")}{" "}
+                      across {fmt(data.rows.length)}{" "}
+                      {data.rows.length === 1 ? "row" : "rows"}
+                    </>
+                  )}
                 </p>
-                {result.map(({ label, amount }, i) => (
-                  <div className="barRow" key={i}>
-                    <span className="truncate" title={label}>
-                      {label}
-                    </span>
-                    <div>
-                      <i
-                        style={{
-                          width: (Math.abs(amount || 0) / max) * 100 + "%",
-                          background:
-                            (amount ?? 0) < 0 ? "var(--bad)" : "var(--accent)",
-                        }}
-                      />
+                <div className="ranked-bars">
+                  {result.map(({ label, amount }, i) => (
+                    <div className="barRow" key={i}>
+                      <span title={label}>{label}</span>
+                      <div>
+                        <i
+                          style={{
+                            width: (Math.abs(amount || 0) / max) * 100 + "%",
+                            background:
+                              (amount ?? 0) < 0
+                                ? "var(--bad)"
+                                : "var(--accent)",
+                          }}
+                        />
+                      </div>
+                      <b>
+                        {formatValue(
+                          amount,
+                          !!config.demo && measure === 0 && op !== "count",
+                        )}
+                      </b>
                     </div>
-                    <b>{amount == null ? "—" : fmt(amount)}</b>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </article>
             <RowsTable columns={columns} rows={data.rows} />

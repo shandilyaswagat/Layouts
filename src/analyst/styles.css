@@ -935,18 +935,13 @@
   gap: 10px;
   color: var(--quiet);
 }
-.analyst-page .dataset-report .barRow {
-  grid-template-columns: minmax(0, 30%) 1fr minmax(48px, 12%);
-}
-.analyst-page .dataset-report .barRow > div {
-  background: var(--surface);
-  border-radius: 5px;
-}
-.analyst-page .dataset-report .barRow i {
-  border-radius: 5px;
-}
-.analyst-page .dataset-report .heading input {
+.analyst-page .personal .heading input {
   max-width: 100%;
+}
+@media (max-width: 540px) {
+  .analyst-page .personal .heading input {
+    width: 100%;
+  }
 }
 
 @media (max-width: 640px) {
@@ -964,14 +959,6 @@
   }
   .analyst-page .dataset-report .metrics strong {
     font-size: clamp(0.86rem, 4.5vw, 1.3rem);
-  }
-  .analyst-page .dataset-report .barRow {
-    grid-template-columns: minmax(0, 38%) 1fr minmax(36px, 14%);
-    gap: 8px;
-  }
-  .analyst-page .dataset-report .barRow span {
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -993,5 +980,6 @@
   background: var(--surface);
   color: var(--quiet);
   border-color: var(--border);
+  cursor: not-allowed;
   opacity: 1;
 }

@@ -2,7 +2,7 @@ import { PLATFORMS } from "../data/platforms";
 
 export function Tools() {
   return (
-    <section id="about" className="shell tools">
+    <section id="about" className="shell platforms">
       <p className="tools-label reveal">Supported platforms</p>
       <div className="tools-row reveal">
         {PLATFORMS.map((p) => (

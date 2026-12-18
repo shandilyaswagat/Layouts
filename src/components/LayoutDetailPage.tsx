@@ -23,7 +23,7 @@ export function LayoutDetailPage({
   const palette = PALETTES[paletteIndex];
 
   return (
-    <section className="shell detail">
+    <section className="shell layout-detail">
       <Link to="/layouts" navigate={navigate} className="back-link">
         ← Layouts
       </Link>

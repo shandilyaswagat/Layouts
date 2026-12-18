@@ -237,6 +237,7 @@ export default function AnalystPage() {
     return (x === y ? 0 : x > y ? 1 : -1) * (asc ? 1 : -1);
   });
   const size = page ? 12 : 6;
+  const reportItems = group ? nav[page].toLowerCase() : "orders";
   function download() {
     const csv = [
       headers,
@@ -707,8 +708,8 @@ export default function AnalystPage() {
                   <label className="find">
                     <Search />
                     <input
-                      aria-label="Search orders"
-                      placeholder="Search orders..."
+                      aria-label={"Search " + reportItems}
+                      placeholder={"Search " + reportItems + "…"}
                       value={query}
                       onChange={(e) => {
                         search(e.target.value);
@@ -801,12 +802,19 @@ export default function AnalystPage() {
                 </div>
                 {!list.length && (
                   <p className="text-center p-6">
-                    No matching orders. Try a different search or filter.
+                    No matching {reportItems}. Try a different search or filter.
                   </p>
                 )}
                 <footer>
-                  {list.length ? offset + 1 : 0}–
-                  {Math.min(offset + size, list.length)} of {list.length}
+                  {list.length
+                    ? (offset + 1).toLocaleString("en-US") +
+                      "–" +
+                      Math.min(offset + size, list.length).toLocaleString(
+                        "en-US",
+                      ) +
+                      " of " +
+                      list.length.toLocaleString("en-US")
+                    : "0 " + reportItems}
                   <button
                     className="btn ml-auto"
                     disabled={!offset}

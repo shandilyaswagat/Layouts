@@ -89,9 +89,9 @@
 .analyst-page .tileHead h2 {
   font-size: 0.95rem;
   flex: 1;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 .analyst-page .tileHead button,
 .analyst-page .tileFoot button {
@@ -130,6 +130,13 @@
 .analyst-page .tileTable td,
 .analyst-page .tileTable th {
   padding: 6px 9px;
+}
+.analyst-page .personal .tileTable :is(td, th):last-child {
+  text-align: right;
+}
+.analyst-page .personal .tileTable td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .analyst-page .tileEdit form {
   display: grid;
@@ -221,10 +228,6 @@
   .analyst-page .toolbar select:first-of-type:nth-last-of-type(3) {
     grid-column: 1 / -1;
   }
-  .analyst-page .tileHead h2 {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
   .analyst-page .boardName {
     min-width: 80%;
   }
@@ -266,9 +269,4 @@
 .analyst-page .recommendations p {
   color: var(--quiet);
   margin-top: 3px;
-}
-.analyst-page .recommendations .btn:disabled {
-  opacity: 1;
-  color: var(--quiet);
-  background: var(--surface);
 }

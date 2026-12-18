@@ -13,7 +13,7 @@ import {
 } from "./dataset";
 import type { Column } from "./schema";
 import type { ExportSetter } from "./Board";
-import {download} from "./download";
+import { download } from "./download";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -67,11 +67,18 @@ export function RowsTable({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c.name}>{c.name}</th>
+                <th key={c.name} title={c.name}>
+                  {c.name}
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
+            {!filtered.length && (
+              <tr>
+                <td colSpan={columns.length}>No rows match your search.</td>
+              </tr>
+            )}
             {filtered.slice(offset, offset + 12).map((r, i) => (
               <tr key={i}>
                 {r.map((x, j) => (
@@ -85,8 +92,13 @@ export function RowsTable({
         </table>
       </div>
       <footer>
-        {filtered.length ? offset + 1 : 0}–
-        {Math.min(offset + 12, filtered.length)} of {fmt(filtered.length)}
+        {filtered.length
+          ? fmt(offset + 1) +
+            "–" +
+            fmt(Math.min(offset + 12, filtered.length)) +
+            " of " +
+            fmt(filtered.length)
+          : "0 rows"}
         <button
           className="btn ml-auto"
           aria-label="Previous rows"
@@ -200,22 +212,22 @@ export function DatasetReport({
                   profile.title === "Most frequent values" &&
                   " · Top 12"}
               </p>
-              {profile.bars.map(([label, count], i) => (
-                <div className="barRow" key={i}>
-                  <span className="truncate" title={label}>
-                    {label}
-                  </span>
-                  <div>
-                    <i
-                      style={{
-                        width: (count / peak) * 100 + "%",
-                        background: "var(--accent)",
-                      }}
-                    />
+              <div className="ranked-bars">
+                {profile.bars.map(([label, count], i) => (
+                  <div className="barRow" key={i}>
+                    <span title={label}>{label}</span>
+                    <div>
+                      <i
+                        style={{
+                          width: (count / peak) * 100 + "%",
+                          background: "var(--accent)",
+                        }}
+                      />
+                    </div>
+                    <b>{fmt(count)}</b>
                   </div>
-                  <b>{fmt(count)}</b>
-                </div>
-              ))}
+                ))}
+              </div>
             </article>
           </>
         ) : (

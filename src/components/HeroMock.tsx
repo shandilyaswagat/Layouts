@@ -68,7 +68,7 @@ export function HeroMock() {
           <div className="mock-charts">
             <div className="panel">
               <div className="panel-title" aria-live="polite">{metric.title}</div>
-              <div className="bars">
+              <div className="mock-bars">
                 {metric.bars.map((v, i) => (
                   <i
                     key={i}
@@ -84,7 +84,7 @@ export function HeroMock() {
 
             <div className="panel">
               <div className="panel-title">{metric.label} trend</div>
-              <svg role="img" aria-label={metric.label + " sample trend"} viewBox="0 0 240 120" preserveAspectRatio="none" className="spark">
+              <svg role="img" aria-label={metric.label + " sample trend"} viewBox="0 0 240 120" preserveAspectRatio="none" className="mock-spark">
                 <polyline
                   ref={polyRef}
                   points={METRICS[0].line.map((v, j) => `${j * 40},${v}`).join(" ")}

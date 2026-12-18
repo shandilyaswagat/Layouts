@@ -1,3 +1,4 @@
+import { formatValue as fmt } from "./format";
 import { Calculation } from "./Calculation";
 import { download, downloadResult } from "./download";
 import {
@@ -61,15 +62,6 @@ type Props = {
   engine: Engine;
   save: (next: Config) => Promise<void>;
 };
-const fmt = (x: number | null, cash = false) =>
-  x == null
-    ? "—"
-    : x.toLocaleString(
-        "en-US",
-        cash
-          ? { style: "currency", currency: "USD" }
-          : { maximumFractionDigits: 4 },
-      );
 function Visual({
   item,
   list,

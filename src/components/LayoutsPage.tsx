@@ -34,7 +34,7 @@ export function LayoutsPage({ onOpen, onCopy, navigate }: Props) {
         <p>
           Choose a platform, then open a layout to try different palettes.
         </p>
-        <div className="filters" role="group" aria-label="Filter by platform">
+        <div className="platform-filters" role="group" aria-label="Filter by platform">
           {FILTERS.map((f) => (
             <button
               key={f}

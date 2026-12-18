@@ -117,36 +117,96 @@
   position: sticky;
   top: 0;
 }
-.analyst-page .bars {
+.analyst-page .group-summary {
   border-top: 1px solid var(--border);
-  margin-top: 22px;
-  padding: 20px 0 8px;
+  margin-top: 18px;
+  padding-top: 18px;
   overflow-wrap: anywhere;
+}
+.analyst-page .group-summary .quiet {
+  margin: 4px 0 16px;
+}
+.analyst-page .ranked-bars {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 25%) minmax(0, 1fr) fit-content(32%);
+  gap: 14px 18px;
+  font-size: 0.9rem;
 }
 .analyst-page .barRow {
   display: grid;
-  grid-template-columns: 20% 1fr minmax(70px, 18%);
-  gap: 15px;
-  margin-top: 13px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
+  overflow-wrap: anywhere;
+}
+.analyst-page .barRow > div {
+  background: var(--surface);
+  border-radius: 4px;
 }
 .analyst-page .barRow i {
   display: block;
-  height: 18px;
-  border-radius: 0 5px 5px 0;
+  height: 14px;
+  border-radius: inherit;
 }
 .analyst-page .barRow b {
   font-weight: 550;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@supports not (grid-template-columns: subgrid) {
+  .analyst-page .barRow {
+    grid-template-columns: 25% minmax(0, 1fr) 25%;
+    gap: 12px;
+  }
+}
+@container (max-width: 520px) {
+  .analyst-page .barRow {
+    grid-template-columns: minmax(0, 1fr) fit-content(48%);
+    gap: 6px 12px;
+    align-items: baseline;
+  }
+  .analyst-page .barRow > div {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .analyst-page .barRow i {
+    height: 10px;
+  }
+}
+.analyst-page .group-controls label {
+  min-width: 0;
+  max-width: 100%;
+}
+.analyst-page .group-controls select {
+  min-width: 0;
+  max-width: min(200px, 100%);
 }
 @media (max-width: 720px) {
+  .analyst-page .group-controls {
+    display: grid;
+    gap: 10px;
+  }
+  .analyst-page .group-controls label {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+  .analyst-page .group-controls select {
+    width: 100%;
+    max-width: none;
+    min-height: 42px;
+  }
+  .analyst-page .explore-actions {
+    flex-wrap: wrap;
+    flex: 1 1 100%;
+  }
+  .analyst-page .explore-actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
   .analyst-page .personal .subtitle {
     font-size: 0.77rem;
-  }
-  .analyst-page .barRow {
-    font-size: 0.8rem;
-    gap: 8px;
-    grid-template-columns: 28% 1fr 24%;
   }
   .analyst-page .personal .controls p {
     font-size: 0.8rem;

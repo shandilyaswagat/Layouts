@@ -218,7 +218,13 @@
   justify-content: space-between;
   gap: 8px;
 }
+.analyst-page .answerBars > div > div {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
 .analyst-page .answerBars b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
   font-weight: 570;
 }
 .analyst-page .answerBars span {
