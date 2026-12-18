@@ -22,16 +22,14 @@ export function useRouter(initialPath?: string) {
       if (!samePage) {
         window.history.pushState({}, "", to);
         setPath(nextPath);
-      } else if (nextPath === "/analyst" && !hash && window.location.hash) {
-        window.location.hash = "";
-      } else if (hash) {
-        window.history.replaceState({}, "", to);
+      } else if (window.location.hash !== (hash ? "#"+hash : "")) {
+        window.location.hash = hash || "";
       }
 
       // Let the new page paint before looking for the anchor.
       requestAnimationFrame(() => {
         if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
-        else if (!samePage) window.scrollTo(0, 0);
+        else window.scrollTo(0, 0);
       });
     },
     [],

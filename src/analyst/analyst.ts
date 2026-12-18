@@ -1,4 +1,4 @@
-import type { Column } from "./schema.ts";
+import { numeric, type Column } from "./schema.ts";
 export const operations = {
   sum: "Total",
   avg: "Average",
@@ -107,6 +107,11 @@ export function compile(input: Plan, cols: Column[], filters: Filter[] = []) {
       ? []
       : ["lower(CAST(c" + p.filter + " AS VARCHAR)) = lower(?)"];
   const args = p.filter < 0 ? [] : [p.value];
+  if (p.filter >= 0 && cols[p.filter].type === "Number") {
+    if (!numeric(p.value.trim())) throw Error("Use a number for this filter.");
+    conditions[0] = "c" + p.filter + " = CAST(? AS DOUBLE)";
+    args[0] = p.value.trim().replaceAll(",", "");
+  }
   for (const f of filters) {
     if (
       !Number.isInteger(f.index) ||

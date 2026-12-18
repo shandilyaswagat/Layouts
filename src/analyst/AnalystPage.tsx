@@ -61,7 +61,18 @@ const key = "theanalyst.views.v1";
 function loadViews(): View[] {
   try {
     const saved = localStorage.getItem(key);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const items = JSON.parse(saved);
+      if (Array.isArray(items))
+        return items.filter(
+          (v) =>
+            typeof v?.name === "string" &&
+            Number.isInteger(v.month) &&
+            v.month >= -1 &&
+            v.month < 12 &&
+            (v.region === "" || regions.includes(v.region)),
+        );
+    }
   } catch {}
   return [
     { name: "December sales", month: 11, region: "" },
@@ -102,7 +113,9 @@ function Modal({
   );
 }
 function workspaceRoute() {
-  return location.hash === "#data" || location.hash === "#studio"
+  return location.hash === "#saved" ||
+    location.hash === "#data" ||
+    location.hash === "#studio"
     ? location.hash
     : "";
 }
@@ -397,7 +410,7 @@ export default function AnalystPage() {
               title={dataset.file}
               onClick={() => {
                 drawer.current?.close();
-                location.hash = workspace;
+                location.hash = workspace === "#saved" ? "data" : workspace;
               }}
             >
               <FileSpreadsheet />
@@ -406,6 +419,15 @@ export default function AnalystPage() {
           )}
         </>
       )}
+      <button
+        aria-current={!exploring && route === "#saved" ? "page" : undefined}
+        onClick={() => {
+          showView(null);
+          location.hash = "saved";
+        }}
+      >
+        <Bookmark /> Saved dashboards
+      </button>
       <div
         className="report-actions"
         role="group"
@@ -467,6 +489,7 @@ export default function AnalystPage() {
             <div hidden={!route || !!exploring}>
               <Workspace
                 setDataset={setDataset}
+                library={workspace === "#saved"}
                 studio={workspace === "#studio"}
                 toggle={(compact || collapsed) && toggle}
                 setExportBoard={setExportBoard}

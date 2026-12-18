@@ -50,7 +50,7 @@ const BASE: Meta[] = [
     crumb: "About",
     title: "About Layoutss and Talvios",
     description:
-      "Layoutss is a free dashboard design library made by Talvios, a one-person project building practical tools. No account, no tracking, nothing to pay for.",
+      "Layoutss is a free dashboard design library made by Talvios, a one-person project building practical tools. Browse without an account or sign in to save dashboard layouts.",
   },
 ];
 

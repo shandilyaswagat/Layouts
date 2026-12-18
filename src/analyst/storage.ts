@@ -1,3 +1,5 @@
+import { aggregate } from "./schema.ts";
+import { card, cap } from "./dashboard.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Config, Item } from "./schema.ts";
 export type LayoutStorage = {
@@ -6,13 +8,50 @@ export type LayoutStorage = {
   update: (id: string, c: Config) => Promise<void>;
   remove: (id: string) => Promise<void>;
 };
+export function usable(item: Item): boolean {
+  try {
+    const { id, config: c } = item;
+    if (
+      typeof id !== "string" ||
+      !id ||
+      typeof c.name !== "string" ||
+      typeof c.sheet !== "string" ||
+      !Array.isArray(c.columns) ||
+      !c.columns.every(
+        (col) =>
+          typeof col.name === "string" &&
+          ["Number", "Text", "Date"].includes(col.type),
+      )
+    )
+      return false;
+    aggregate(c);
+    if (c.demo && c.columns.length !== 6) return false;
+    if (c.dashboard !== undefined) {
+      if (!Array.isArray(c.dashboard) || c.dashboard.length > cap) return false;
+      for (const x of c.dashboard) {
+        card(x.plan, c.columns);
+        if (
+          typeof x.name !== "string" ||
+          !["Number", "Line", "Table", "Bar"].includes(x.style) ||
+          !Number.isInteger(x.width) ||
+          x.width < 1 ||
+          x.width > 6
+        )
+          return false;
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 export async function browserStorage(): Promise<LayoutStorage> {
   const key = "theanalyst.device.v1";
   const read = (): Item[] => JSON.parse(localStorage.getItem(key) || "[]");
   const write = (items: Item[]) =>
     localStorage.setItem(key, JSON.stringify(items));
   return {
-    items: read(),
+    items: read().filter(usable),
     add: async (config) => {
       const id = crypto.randomUUID();
       write([{ id, config }, ...read()]);
@@ -20,10 +59,10 @@ export async function browserStorage(): Promise<LayoutStorage> {
     },
     update: async (id, config) => {
       const items = read();
-      if (!items.some((x) => x.id === id)) throw Error("View missing");
-      write([{ id, config }, ...items.filter((i) => i.id !== id)]);
+      if (!items.some((x) => x?.id === id)) throw Error("View missing");
+      write([{ id, config }, ...items.filter((i) => i?.id !== id)]);
     },
-    remove: async (id) => write(read().filter((i) => i.id !== id)),
+    remove: async (id) => write(read().filter((i) => i?.id !== id)),
   };
 }
 
@@ -78,7 +117,7 @@ export async function accountStorage(
     .order("created", { ascending: false });
   if (error) throw error;
   return {
-    items: data,
+    items: data.filter(usable),
     async add(config) {
       const { data, error } = await table()
         .insert({ owner, config: settings(config) })

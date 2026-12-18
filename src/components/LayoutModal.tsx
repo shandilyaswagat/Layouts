@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { Layout } from "../data/layouts";
 import { PALETTES } from "../data/palettes";
 import { PreviewFrame } from "./PreviewFrame";
 
 type Props = {
+  toast: string;
   layout: Layout;
   paletteIndex: number;
   onPalette: (i: number) => void;
@@ -11,24 +12,20 @@ type Props = {
   onCopy: (hex: string) => void;
 };
 
-export function LayoutModal({ layout, paletteIndex, onPalette, onClose, onCopy }: Props) {
+export function LayoutModal({ toast, layout, paletteIndex, onPalette, onClose, onCopy }: Props) {
   const palette = PALETTES[paletteIndex];
 
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    const node = dialog.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
 
   return (
-    <div className="modal-scrim" onClick={onClose} role="presentation">
+    <dialog ref={dialog} className="modal-scrim" onCancel={onClose} onClick={onClose} aria-label={layout.name}>
       <div
         className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={layout.name}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-head">
@@ -78,6 +75,7 @@ export function LayoutModal({ layout, paletteIndex, onPalette, onClose, onCopy }
           </div>
         </div>
       </div>
-    </div>
+      <div className={`toast mono${toast ? " is-on" : ""}`} role="status">{toast}</div>
+    </dialog>
   );
 }

@@ -1,3 +1,4 @@
+import { Link } from "./Link";
 import { Fragment } from "react";
 import { HeroMock } from "./HeroMock";
 
@@ -5,13 +6,13 @@ const WORDS = ["Dashboard", "layouts,", "mockups", "and", "palettes", "that", "j
 /** Line breaks after "mockups", as designed. */
 const BREAK_AFTER = 2;
 
-export function Hero() {
+export function Hero({ navigate }: { navigate: (to: string) => void }) {
   return (
     <section id="top" className="shell hero">
-      <div className="badge">
+      <Link className="badge" to="/analyst" navigate={navigate}>
         <b>NEW</b>
-        AI layout suggestions are live
-      </div>
+        Explore your data with TheAnalyst
+      </Link>
 
       <h1>
         {WORDS.map((word, i) => (
@@ -30,7 +31,7 @@ export function Hero() {
 
       <div className="hero-actions">
         <a href="#layouts" className="btn-solid">Explore the library</a>
-        <a href="#ai" className="btn-quiet">See AI assist</a>
+        <a href="#ai" className="btn-quiet">Preview AI assist</a>
       </div>
 
       <p className="hero-note">Free to browse. No account needed.</p>

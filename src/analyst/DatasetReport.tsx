@@ -12,7 +12,8 @@ import {
   type DatasetView,
 } from "./dataset";
 import type { Column } from "./schema";
-import { download, type ExportSetter } from "./Board";
+import type { ExportSetter } from "./Board";
+import {download} from "./download";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 

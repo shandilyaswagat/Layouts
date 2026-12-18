@@ -11,7 +11,7 @@ export function AiAssistPage({ navigate }: { navigate: (to: string) => void }) {
       <p>
         Describe what you are measuring and who reads it, and the assistant picks a
         layout, suggests a palette and explains which chart belongs in each slot. It is
-        being built now. Early access opens this autumn.
+        being built now. You can already explore spreadsheets in TheAnalyst.
       </p>
 
       <ul className="soon-list">
@@ -25,8 +25,8 @@ export function AiAssistPage({ navigate }: { navigate: (to: string) => void }) {
         <Link to="/layouts" navigate={navigate} className="btn-solid">
           Browse the library
         </Link>
-        <Link to="/" navigate={navigate} className="btn-quiet">
-          Back home
+        <Link to="/analyst" navigate={navigate} className="btn-quiet">
+          Open TheAnalyst
         </Link>
       </div>
     </section>

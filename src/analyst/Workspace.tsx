@@ -1,3 +1,4 @@
+import { validate } from "./analyst.ts";
 import { RowsTable } from "./DatasetReport";
 import type { Dataset } from "./dataset";
 import { useContext, useLayoutEffect, type ReactNode } from "react";
@@ -61,11 +62,13 @@ const empty: Config = {
   sheet: "",
 };
 export function Workspace({
+  library,
   studio,
   setDataset,
   toggle,
   setExportBoard,
 }: {
+  library: boolean;
   studio: boolean;
   setDataset: (dataset: Dataset | null) => void;
   toggle: ReactNode;
@@ -165,7 +168,12 @@ export function Workspace({
       current = false;
     };
   }, [run, active, op, measure, group]);
+  const draft = useRef<Config>();
+  const revision = useRef(0);
   function reset(item?: Item) {
+    draft.current = undefined;
+    revision.current++;
+    confirm(undefined);
     reader.current?.terminate();
     reader.current = null;
     setFile("");
@@ -288,17 +296,22 @@ export function Workspace({
   }, [studio]);
   async function saveBoard(next: Config) {
     if (!storage?.add) throw Error("Storage unavailable");
+    const started = revision.current;
     let id = dashboardId;
     if (id) await storage.update(id, next);
     else id = await storage.add(next);
+    setStorage(
+      (current) =>
+        current && {
+          ...current,
+          items: [
+            { id, config: next },
+            ...current.items.filter((item) => item.id !== id),
+          ],
+        },
+    );
+    if (started !== revision.current) return;
     setDashboardId(id);
-    setStorage({
-      ...storage,
-      items: [
-        { id, config: next },
-        ...storage.items.filter((item) => item.id !== id),
-      ],
-    });
     configure(next);
   }
   function upload(f?: File) {
@@ -306,12 +319,28 @@ export function Workspace({
   }
   function edit(i: number, t: Kind) {
     const next = columns.map((c, j) => (i === j ? { ...c, type: t } : c));
+    const compatible = config.dashboard?.filter(({ plan }) => {
+      try {
+        validate(plan, next);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    if (
+      compatible?.length !== config.dashboard?.length &&
+      !window.confirm(
+        "This change removes incompatible cards from the draft. Continue?",
+      )
+    )
+      return;
     const m =
       next[measure]?.type === "Number"
         ? measure
         : next.findLastIndex((c) => c.type === "Number");
     configure({
       ...config,
+      dashboard: compatible?.length ? compatible : undefined,
       columns: next,
       measure: m,
       op: m < 0 ? "count" : op,
@@ -344,7 +373,11 @@ export function Workspace({
         ...storage,
         items: storage.items.filter((x) => x.id !== remove.id),
       });
-      if (saved?.id === remove.id) reset();
+      if (dashboardId === remove.id) setDashboardId("");
+      if (saved?.id === remove.id) {
+        if (data) reopen(undefined);
+        else reset();
+      }
       confirm(undefined);
     } catch {
       warn("Could not delete this view. Try again.");
@@ -374,9 +407,15 @@ export function Workspace({
           <div className="report-title min-w-0">
             {toggle}
             <div className="min-w-0">
-              <h1>{studio ? "Build dashboard" : "Import file"}</h1>
+              <h1>
+                {library
+                  ? "Saved dashboards"
+                  : studio
+                    ? "Build dashboard"
+                    : "Import file"}
+              </h1>
               <div className="subtitle">
-                {file && !parked ? (
+                {!library && file && !parked ? (
                   <>
                     <FileSpreadsheet />
                     <span className="truncate" title={file}>
@@ -386,7 +425,7 @@ export function Workspace({
                 ) : (
                   <>
                     <LockKeyhole />
-                    {saved && !parked
+                    {!library && saved && !parked
                       ? "Reconnect " + saved.config.name
                       : "Your spreadsheet stays in this browser."}
                   </>
@@ -394,7 +433,7 @@ export function Workspace({
               </div>
             </div>
           </div>
-          {!parked && (file || saved) && (
+          {!library && !parked && (file || saved) && (
             <button
               className="btn close-workspace"
               aria-label={config.demo ? "Close dashboard" : "Close file"}
@@ -417,7 +456,7 @@ export function Workspace({
             {busy}
           </div>
         )}
-        {(!data || parked) && !busy && (
+        {(library || !data || parked) && !busy && (
           <>
             {parked && (
               <p className="draft-note">
@@ -425,33 +464,35 @@ export function Workspace({
                 saved view replaces the current dashboard.
               </p>
             )}
-            <button
-              className="dropzone"
-              onClick={() => input.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                upload(e.dataTransfer.files[0]);
-              }}
-            >
-              <span>
-                <CloudUpload />
-              </span>
-              <h2>
-                {saved && !parked
-                  ? "Select the original spreadsheet"
-                  : "Drop a spreadsheet here"}
-              </h2>
-              <p>
-                {saved && !parked
-                  ? "Match the saved column names and sheet to restore this view."
-                  : "CSV or Excel (.xlsx) · Up to 10 MB"}
-              </p>
-              <b className="btn dark">
-                <FilePlus2 />
-                Choose file
-              </b>
-            </button>
+            {!library && (
+              <button
+                className="dropzone"
+                onClick={() => input.current?.click()}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  upload(e.dataTransfer.files[0]);
+                }}
+              >
+                <span>
+                  <CloudUpload />
+                </span>
+                <h2>
+                  {saved && !parked
+                    ? "Select the original spreadsheet"
+                    : "Drop a spreadsheet here"}
+                </h2>
+                <p>
+                  {saved && !parked
+                    ? "Match the saved column names and sheet to restore this view."
+                    : "CSV or Excel (.xlsx) · Up to 10 MB"}
+                </p>
+                <b className="btn dark">
+                  <FilePlus2 />
+                  Choose file
+                </b>
+              </button>
+            )}
             <article>
               <h2 className="flex items-center gap-2">
                 <Bookmark />
@@ -468,9 +509,13 @@ export function Workspace({
                 <div key={item.id} className="savedRow">
                   <button
                     className="flex items-center gap-3 min-w-0"
-                    onClick={() =>
-                      item.config.demo ? demo(item) : reset(item)
-                    }
+                    onClick={() => {
+                      if (item.config.demo) demo(item);
+                      else {
+                        reset(item);
+                        location.hash = "data";
+                      }
+                    }}
                   >
                     <FileSpreadsheet />
                     <span className="truncate">{item.config.name}</span>
@@ -506,7 +551,7 @@ export function Workspace({
             </article>
           </>
         )}
-        {data && !active && (
+        {!library && data && !active && (
           <article>
             <div className="heading">
               <h2 className="truncate">
@@ -601,6 +646,7 @@ export function Workspace({
           <div className="dashboard-content" hidden={parked}>
             {run && (
               <Board
+                draft={draft}
                 config={config}
                 rows={data.rows}
                 engine={run}
@@ -624,6 +670,8 @@ export function Workspace({
                     className="btn"
                     onClick={() => {
                       location.hash = "data";
+                      revision.current++;
+                      if (draft.current) configure(draft.current);
                       activate(false);
                       setRun(undefined);
                       show([]);

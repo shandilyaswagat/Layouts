@@ -44,9 +44,13 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
   }, []);
 
   const copy = useCallback(
-    (hex: string) => {
-      navigator.clipboard?.writeText(hex).catch(() => {});
-      flash(`${hex}  copied`);
+    async (hex: string) => {
+      try {
+        await navigator.clipboard.writeText(hex);
+        flash(`${hex} copied`);
+      } catch {
+        window.prompt("Copy this hex code", hex);
+      }
     },
     [flash],
   );
@@ -70,6 +74,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
   }, [isMobile, open, navigate]);
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(() => { setOpen(null); setSignIn(false); }, [path]);
 
   const detailId = path.startsWith("/layouts/") ? path.slice("/layouts/".length) : null;
   const detail = detailId ? LAYOUTS.find((l) => l.id === detailId) ?? null : null;
@@ -108,7 +113,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
         <NotFound navigate={navigate} />
       ) : (
         <>
-          <Hero />
+          <Hero navigate={navigate} />
           <Tools />
           <Layouts onOpen={openLayout} navigate={navigate} />
           <Palettes onCopy={copy} navigate={navigate} />
@@ -122,6 +127,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
 
       {open && !isMobile && (
         <LayoutModal
+          toast={toast}
           layout={open}
           paletteIndex={pal}
           onPalette={setPal}
@@ -133,7 +139,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
       {signIn && <SignInModal onClose={() => setSignIn(false)} />}
 
       <div className={`toast mono${toast ? " is-on" : ""}`} role="status">
-        {toast}
+        {!open && toast}
       </div>
     </Account.Provider>
   );

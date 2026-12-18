@@ -23,12 +23,10 @@ export function AiAssist() {
     const GAP = 12;
     const all = typing ? [...msgs, typing] : msgs;
     const heights = new Map<HTMLElement, number>();
-    all.forEach((m) => heights.set(m, m.offsetHeight));
-
     let stopped = false;
-    const timers: number[] = [];
+    let timer: number | undefined;
     const wait = (ms: number) =>
-      new Promise<void>((res) => timers.push(window.setTimeout(res, ms)));
+      new Promise<void>((res) => { timer = window.setTimeout(res, ms); });
 
     const collapse = (m: HTMLElement) => {
       m.style.marginTop = `-${(heights.get(m) ?? 0) + GAP}px`;
@@ -63,14 +61,16 @@ export function AiAssist() {
     };
 
     const start = () => {
-      if (!stopped) void run();
+      if (stopped) return;
+      all.forEach((m) => heights.set(m, m.offsetHeight));
+      void run();
     };
     if (document.fonts?.ready) document.fonts.ready.then(start);
     else start();
 
     return () => {
       stopped = true;
-      timers.forEach(clearTimeout);
+      clearTimeout(timer);
     };
   }, []);
 
@@ -78,7 +78,7 @@ export function AiAssist() {
     <section id="ai" className="shell ai-wrap">
       <div className="ai-card reveal">
         <div>
-          <div className="ai-tag">AI ASSIST</div>
+          <div className="ai-tag">AI ASSIST PREVIEW</div>
           <h2>Describe the dashboard. Get a starting point.</h2>
           <p>
             Tell the assistant what you are measuring and who reads it. It picks a layout,

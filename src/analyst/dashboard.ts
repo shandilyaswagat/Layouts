@@ -35,6 +35,40 @@ export function card(raw: Plan, cols: Column[]): Card {
     name: "",
   };
 }
+export function pinCard(
+  cards: Card[],
+  plan: Plan,
+  columns: Column[],
+  asTable = false,
+): Card[] {
+  if (plan.filter >= 0)
+    throw Error(
+      "Set this filter on the dashboard and ask again without the filter. Cards use the dashboard filters.",
+    );
+  const next = card(plan, columns);
+  if (asTable && plan.group >= 0) next.style = "Table";
+  if (cards.some((c) => c.style === next.style && samePlan(c.plan, plan)))
+    throw Error("This result is already on your dashboard.");
+  if (cards.length >= cap)
+    throw Error(
+      "This dashboard has 12 cards. Remove one before pinning another.",
+    );
+  return [...cards, next];
+}
+
+export function samePlan(a: Plan, b: Plan) {
+  return (
+    a.op === b.op &&
+    a.metric === b.metric &&
+    a.group === b.group &&
+    a.period === b.period &&
+    a.filter === b.filter &&
+    a.value === b.value &&
+    (a.group < 0 ||
+      (a.limit === b.limit && (a.period !== "none" || a.order === b.order)))
+  );
+}
+
 export function overview(
   cols: Column[],
   metric = cols.findIndex((c) => c.type === "Number"),

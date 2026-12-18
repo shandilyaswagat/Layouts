@@ -115,13 +115,10 @@ export function AboutPage({ navigate }: { navigate: (to: string) => void }) {
           <ul className="about-list">
             <li>
               <strong>Free, and meant to stay that way.</strong> Browsing the library
-              costs nothing and doesn't require an account. When AI Assist arrives,
-              you'll get a few free runs, followed by the option to use your own API key.
+              costs nothing and doesn't require an account. Sign in to save dashboard layouts across devices.
             </li>
             <li>
-              <strong>Nothing is tracked.</strong> No analytics, no cookies, no
-              unnecessary third-party scripts. Your theme preference stays in your
-              browser.
+              <strong>Spreadsheet rows stay in your browser.</strong> When you save a dashboard to your account, Layoutss stores names, column types and chart settings. Reopen the spreadsheet to refresh it.
             </li>
             <li>
               <strong>Every palette is checked.</strong> Colours are tested for contrast

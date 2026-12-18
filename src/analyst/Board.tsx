@@ -1,3 +1,5 @@
+import { Calculation } from "./Calculation";
+import { download, downloadResult } from "./download";
 import {
   useContext,
   useLayoutEffect,
@@ -9,6 +11,7 @@ import { Analyst } from "./AskAnalyst";
 import { recommend, insight } from "./insights";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Code2,
   Download,
   GripVertical,
   Plus,
@@ -35,7 +38,8 @@ import {
 import {
   cap,
   card,
-  csv,
+  pinCard,
+  samePlan,
   describe,
   generate,
   matches,
@@ -50,6 +54,7 @@ import "./board.css";
 type Engine = Awaited<ReturnType<typeof connect>>;
 export type ExportSetter = Dispatch<SetStateAction<(() => void) | null>>;
 type Props = {
+  draft: { current: Config | undefined };
   setExportBoard: ExportSetter;
   config: Config;
   rows: string[][];
@@ -65,15 +70,6 @@ const fmt = (x: number | null, cash = false) =>
           ? { style: "currency", currency: "USD" }
           : { maximumFractionDigits: 4 },
       );
-export function download(name: string, table: string[][]) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob(["\ufeff", csv(table)], { type: "text/csv;charset=utf-8" }),
-  );
-  link.download = (name.replace(/[^\w .-]/g, "_") || "Dashboard") + ".csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1500);
-}
 function Visual({
   item,
   list,
@@ -380,7 +376,14 @@ function Editor({
     </dialog>
   );
 }
-export function Board({ config, rows, engine, save, setExportBoard }: Props) {
+export function Board({
+  draft,
+  config,
+  rows,
+  engine,
+  save,
+  setExportBoard,
+}: Props) {
   const user = useContext(Account);
   const cols = config.columns;
   const recommended = useMemo(() => recommend(cols, rows), [cols, rows]);
@@ -394,6 +397,9 @@ export function Board({ config, rows, engine, save, setExportBoard }: Props) {
         ? "Store performance"
         : "My dashboard",
   );
+  useLayoutEffect(() => {
+    draft.current = { ...config, name, dashboard: cards };
+  }, [draft, config, name, cards]);
   const [prompt, type] = useState(""),
     [edit, show] = useState(-1),
     [old, undo] = useState<Card[]>(),
@@ -405,6 +411,11 @@ export function Board({ config, rows, engine, save, setExportBoard }: Props) {
   const [dimension, choose] = useState(
     recommended.group ?? cols.findIndex((c) => c.type === "Text"),
   );
+  const [inspect, setInspect] = useState<Card | null>(null);
+  const inspector = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (inspect) inspector.current?.showModal();
+  }, [inspect]);
   const drag = useRef(-1);
   const date = cols.findIndex((c) => c.type === "Date");
   const options = useMemo(
@@ -419,7 +430,11 @@ export function Board({ config, rows, engine, save, setExportBoard }: Props) {
       date < 0
         ? []
         : [
-            ...new Set(rows.map((r) => r[date].slice(0, 7)).filter(Boolean)),
+            ...new Set(
+              rows
+                .map((r) => r[date].slice(0, 7))
+                .filter((v) => /^\d{4}-\d{2}$/.test(v)),
+            ),
           ].sort(),
     [rows, date],
   );
@@ -515,6 +530,9 @@ export function Board({ config, rows, engine, save, setExportBoard }: Props) {
             source={filters.length ? "Filtered dashboard" : name}
             engine={engine}
             filters={filters}
+            onPin={(plan, asTable) =>
+              update(pinCard(cards, plan, cols, asTable))
+            }
           />
         )}
         <button
@@ -570,9 +588,7 @@ export function Board({ config, rows, engine, save, setExportBoard }: Props) {
           <summary>Recommended charts ({recommended.charts.length})</summary>
           {recommended.charts.map(({ item, reason }) => {
             const included = cards.some(
-              (c) =>
-                c.style === item.style &&
-                JSON.stringify(c.plan) === JSON.stringify(item.plan),
+              (c) => c.style === item.style && samePlan(c.plan, item.plan),
             );
             return (
               <div key={item.plan.group}>
@@ -779,17 +795,17 @@ export function Board({ config, rows, engine, save, setExportBoard }: Props) {
                       item.plan.limit +
                       " groups maximum"}
                   <button
+                    className="ml-auto"
+                    aria-label={"Calculation for " + title}
+                    title="View calculation"
+                    onClick={() => setInspect(item)}
+                  >
+                    <Code2 />
+                  </button>
+                  <button
                     aria-label={"Export " + title}
-                    onClick={() =>
-                      download(title, [
-                        ["Group", "Value", "Rows"],
-                        ...list.map((r) => [
-                          r.label,
-                          String(r.amount ?? ""),
-                          String(r.rows),
-                        ]),
-                      ])
-                    }
+                    title="Export result"
+                    onClick={() => downloadResult(title, list)}
                   >
                     <Download />
                   </button>
@@ -799,6 +815,29 @@ export function Board({ config, rows, engine, save, setExportBoard }: Props) {
           );
         })}
       </div>
+      {inspect && (
+        <dialog
+          className="calculation-dialog"
+          ref={inspector}
+          aria-label="Card calculation"
+          onCancel={() => setInspect(null)}
+          onClick={(e) => {
+            if (e.target === inspector.current) setInspect(null);
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <h2>{inspect.name || describe(inspect.plan, cols)}</h2>
+            <button
+              className="btn"
+              aria-label="Close calculation"
+              onClick={() => setInspect(null)}
+            >
+              <X />
+            </button>
+          </div>
+          <Calculation columns={cols} plan={inspect.plan} filters={filters} />
+        </dialog>
+      )}
       {edit >= 0 && (
         <Editor
           cols={cols}

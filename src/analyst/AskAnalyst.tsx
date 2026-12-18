@@ -1,9 +1,13 @@
+import { Calculation } from "./Calculation";
+import { downloadResult } from "./download";
 import { askGroq } from "./groq";
 import { GroqSettings } from "./GroqSettings";
 import { insight, recommend } from "./insights";
 import { Chart, useChartPalette } from "./Charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Pin,
+  Download,
   Sparkles,
   X,
   RotateCcw,
@@ -15,7 +19,6 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import {
-  compile,
   interpret,
   validate,
   operations,
@@ -35,6 +38,7 @@ type Props = {
   engine?: Engine;
   filters?: Filter[];
   sample?: boolean;
+  onPin?: (plan: Plan, asTable: boolean) => void;
 };
 type Turn = {
   query: string;
@@ -86,6 +90,7 @@ function Session({
   engine,
   filters,
   sample,
+  onPin,
   close,
 }: Props & { close: () => void }) {
   const [key, setKey] = useState("");
@@ -247,7 +252,8 @@ function Session({
     0.000001,
     ...(result || []).map((r) => Math.abs(r.amount ?? 0)),
   );
-  const sql = plan && compile(plan, columns, filters);
+  const [pinMessage, setPinMessage] = useState("");
+  useEffect(() => setPinMessage(""), [selected, tab]);
   return (
     <dialog
       className="analyst"
@@ -364,7 +370,7 @@ function Session({
               <Database />
               {source} · {rows.length.toLocaleString("en-US")} rows
             </div>
-            {plan && result && sql ? (
+            {plan && result ? (
               <>
                 <div className="resultTitle">
                   <h2>{title(plan, columns)}</h2>
@@ -403,29 +409,11 @@ function Session({
                 </p>
                 {tab === "Calculation" ? (
                   <>
-                    <h3>Read-only SQL</h3>
-                    <pre>{sql.sql}</pre>
-                    {sql.args.map((v, i) => (
-                      <p key={i}>
-                        Parameter {i + 1} = {v}
-                      </p>
-                    ))}
-                    <h3>Fields used</h3>
-                    {columns.map(
-                      (c, i) =>
-                        ([plan.group, plan.metric, plan.filter].includes(i) ||
-                          filters?.some((f) => f.index === i)) && (
-                          <div className="field" key={i}>
-                            <code>c{i}</code>
-                            {c.name}
-                            <span>{c.type}</span>
-                          </div>
-                        ),
-                    )}
-                    <p>
-                      Row count includes every matching row. Other calculations
-                      skip missing values.
-                    </p>
+                    <Calculation
+                      columns={columns}
+                      plan={plan}
+                      filters={filters}
+                    />
                   </>
                 ) : !result.length ? (
                   <p>No matching rows.</p>
@@ -518,15 +506,46 @@ function Session({
                     ))}
                   </div>
                 )}
-                {tab !== "Calculation" && (
-                  <button
-                    className="btn mt-5"
-                    onClick={() => view("Calculation")}
-                  >
-                    <Code2 />
-                    View calculation
-                  </button>
-                )}
+                <div className="answer-actions">
+                  {onPin && result.some((r) => r.rows) && (
+                    <button
+                      className="btn dark"
+                      onClick={() => {
+                        try {
+                          onPin(plan, tab === "Table");
+                          setPinMessage(
+                            "Pinned. Save the dashboard to keep this card.",
+                          );
+                        } catch (e) {
+                          setPinMessage(
+                            e instanceof Error
+                              ? e.message
+                              : "Could not pin this result.",
+                          );
+                        }
+                      }}
+                    >
+                      <Pin />
+                      Pin to dashboard
+                    </button>
+                  )}
+                  {!!result.length && (
+                    <button
+                      className="btn"
+                      onClick={() => downloadResult("Result", result)}
+                    >
+                      <Download />
+                      Export result
+                    </button>
+                  )}
+                  {tab !== "Calculation" && (
+                    <button className="btn" onClick={() => view("Calculation")}>
+                      <Code2 />
+                      View calculation
+                    </button>
+                  )}
+                </div>
+                {pinMessage && <p role="status">{pinMessage}</p>}
               </>
             ) : (
               <>
@@ -553,7 +572,8 @@ function Session({
             )}
             {failed ? (
               <p role="alert">
-                Could not start DuckDB. Check the connection and reopen TheAnalyst.
+                Could not start DuckDB. Check the connection and reopen
+                TheAnalyst.
               </p>
             ) : (
               !run && (

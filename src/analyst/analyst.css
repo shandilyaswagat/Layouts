@@ -359,3 +359,39 @@
   margin-right: auto;
   text-decoration: underline;
 }
+
+.analyst-page .answer-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.analyst-page dialog.calculation-dialog {
+  width: min(560px, 94vw);
+  overflow-wrap: anywhere;
+}
+.analyst-page .calculation-dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.analyst-page .calculation-dialog h3 {
+  margin: 20px 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.analyst-page .calculation-dialog .field {
+  padding: 6px 0;
+  gap: 10px;
+}
+.analyst-page .calculation-dialog code {
+  color: var(--accent-ink);
+}
+.analyst-page .calculation-dialog p {
+  margin: 10px 0;
+  color: var(--quiet);
+}
