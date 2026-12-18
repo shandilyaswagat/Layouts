@@ -460,8 +460,8 @@ export function Workspace({
           <>
             {parked && (
               <p className="draft-note">
-                Choose Build dashboard to resume your work. Opening a file or
-                saved view replaces the current dashboard.
+                Choose Build dashboard to resume. Opening another file or saved
+                view replaces this draft.
               </p>
             )}
             {!library && (
@@ -496,13 +496,20 @@ export function Workspace({
             <article>
               <h2 className="flex items-center gap-2">
                 <Bookmark />
-                Saved dashboards & views
+                {library
+                  ? user
+                    ? "Your Layoutss account"
+                    : "This browser"
+                  : "Saved dashboards and views"}
               </h2>
-              {!storage?.items.length && (
+              {!storage && !problem && (
+                <p role="status">Loading saved dashboards…</p>
+              )}
+              {storage?.items.length === 0 && (
                 <p className="quiet">
                   {user
                     ? "Save a dashboard to your Layoutss account to see it here."
-                    : "Anyone using this browser profile can see guest saves."}
+                    : "No saves yet. Save a dashboard to see it here. Guest saves are visible to anyone using this browser profile."}
                 </p>
               )}
               {storage?.items.map((item) => (
@@ -576,10 +583,15 @@ export function Workspace({
             </div>
             {stats && (
               <>
-                <p className="quiet">
-                  {fmt(data.rows.length)} rows · {columns.length} columns ·{" "}
-                  {fmt(missing)} missing {missing === 1 ? "cell" : "cells"} ·{" "}
-                  {fmt(issues)} invalid values
+                <p className="quiet import-stats">
+                  <span>{fmt(data.rows.length)} rows</span>
+                  <span>{columns.length} columns</span>
+                  <span>
+                    {fmt(missing)} missing {missing === 1 ? "cell" : "cells"}
+                  </span>
+                  <span>
+                    {fmt(issues)} invalid {issues === 1 ? "value" : "values"}
+                  </span>
                 </p>
                 <div className="gridScroll">
                   <table>

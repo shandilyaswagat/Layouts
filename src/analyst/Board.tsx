@@ -17,7 +17,7 @@ import {
   Plus,
   Save,
   Settings2,
-  Sparkles,
+  ListPlus,
   Trash2,
   X,
   ChevronLeft,
@@ -545,9 +545,10 @@ export function Board({
         </button>
       </div>
       <div className="subnote">
-        Saves layout, titles and column settings{" "}
-        {user ? "to your Layoutss account" : "in this browser only"}. Rows and
-        filter values stay in this tab.
+        {user
+          ? "Save stores the layout in your account."
+          : "Guest saves stay in this browser."}{" "}
+        Rows and filters stay in this tab.
       </div>
       <form
         className="generate"
@@ -556,7 +557,7 @@ export function Board({
           build();
         }}
       >
-        <Sparkles />
+        <ListPlus />
         <input
           aria-label="Dashboard prompt"
           maxLength={500}
@@ -564,7 +565,7 @@ export function Board({
           onChange={(e) => {
             type(e.target.value);
           }}
-          placeholder={"Try “" + suggestion + "”"}
+          placeholder="List cards, separated by commas"
         />
         <button
           className="btn"
@@ -580,8 +581,7 @@ export function Board({
         </button>
       </form>
       <div className="subnote">
-        Separate cards with commas. Generate replaces this layout. You can undo
-        the change.
+        Generate replaces the current cards. Use Undo to restore them.
       </div>
       {recommended.charts.length > 0 && (
         <details className="recommendations">

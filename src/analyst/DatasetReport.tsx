@@ -53,6 +53,7 @@ export function RowsTable({
         </h2>
         <input
           className="btn"
+          aria-label="Search source rows"
           placeholder="Search rows…"
           value={query}
           onChange={(e) => {

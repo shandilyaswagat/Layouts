@@ -27,6 +27,7 @@ import {
   Globe2,
   Download,
   Bookmark,
+  FolderOpen,
   LayoutDashboard,
   Plus,
   BookOpen,
@@ -426,7 +427,7 @@ export default function AnalystPage() {
           location.hash = "saved";
         }}
       >
-        <Bookmark /> Saved dashboards
+        <FolderOpen /> Saved dashboards
       </button>
       <div
         className="report-actions"
@@ -909,6 +910,7 @@ export default function AnalystPage() {
                 className="btn w-full my-4"
                 autoFocus
                 name="name"
+                aria-label="View name"
                 maxLength={40}
                 required
                 placeholder="View name"

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Pin,
   Download,
-  Sparkles,
+  MessageCircleQuestion,
   X,
   RotateCcw,
   Send,
@@ -76,7 +76,7 @@ export function Analyst(props: Props) {
   return (
     <>
       <button className="btn askBtn" onClick={() => setOpen(true)}>
-        <Sparkles />
+        <MessageCircleQuestion />
         Ask TheAnalyst
       </button>
       {open && <Session {...props} close={() => setOpen(false)} />}
@@ -267,7 +267,7 @@ function Session({
       <div className="analystBody">
         <div className="analystHeader">
           <span className="mark">
-            <Sparkles />
+            <MessageCircleQuestion />
           </span>
           <h2>Ask TheAnalyst</h2>
           <span className="dataset">
@@ -306,7 +306,7 @@ function Session({
                 <div className="turn" key={i}>
                   <div className="bubble">{t.query}</div>
                   <div className="reply">
-                    <Sparkles />
+                    <MessageCircleQuestion />
                     <div>
                       {t.message}
                       {t.plan && (

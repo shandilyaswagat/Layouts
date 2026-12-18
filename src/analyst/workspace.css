@@ -183,3 +183,10 @@
     display: none;
   }
 }
+
+.analyst-page .import-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-variant-numeric: tabular-nums;
+}

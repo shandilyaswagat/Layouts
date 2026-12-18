@@ -15,12 +15,11 @@ export function Palettes({ onCopy, navigate }: Props) {
         <div>
           <h2>Palettes with hex codes</h2>
           <p className="section-desc" style={{ maxWidth: 560 }}>
-            Tested for charts: enough contrast between series, readable on light and dark
-            backgrounds. Click any swatch to copy its hex.
+            Select a colour to copy its hex code.
           </p>
         </div>
         <Link to="/layouts#palettes" navigate={navigate} className="section-link">
-          View all {PALETTES.length} palettes →
+          View all {PALETTES.length} palettes
         </Link>
       </div>
 

@@ -15,12 +15,11 @@ export function Layouts({ onOpen, navigate }: Props) {
         <div>
           <h2>Layouts</h2>
           <p className="section-desc">
-            Grid structures for the dashboards people actually build. Each one comes with
-            spacing, sizes and a matching palette.
+            Open a dashboard to compare chart sizes, spacing and colours.
           </p>
         </div>
         <Link to="/layouts" navigate={navigate} className="section-link">
-          View all {LAYOUTS.length} layouts →
+          View all {LAYOUTS.length} layouts
         </Link>
       </div>
 

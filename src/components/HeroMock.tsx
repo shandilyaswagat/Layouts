@@ -7,9 +7,6 @@ const METRICS = [
   { label: "Churn", value: "2.6%", delta: "flat", up: false, title: "Churn by month", bars: [70, 62, 58, 50, 44, 36], line: [26, 38, 34, 50, 58, 72, 80] },
 ];
 
-const RAIL = ["64%", "80%", "52%", "70%"];
-const RAIL_LOWER = ["58%", "44%"];
-
 export function HeroMock() {
   const [active, setActive] = useState(0);
   const polyRef = useRef<SVGPolylineElement>(null);
@@ -27,10 +24,10 @@ export function HeroMock() {
     const to = metric.line;
     lineRef.current = to.slice();
     const t0 = performance.now();
-    const dur = 700;
+    const dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420;
     poly.style.strokeDasharray = "none";
     const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / dur);
+      const k = dur === 0 ? 1 : Math.min(1, (now - t0) / dur);
       const e = 1 - Math.pow(1 - k, 3);
       poly.setAttribute(
         "points",
@@ -45,28 +42,17 @@ export function HeroMock() {
   return (
     <div className="mock">
       <div className="mock-bar">
-        <i />
-        <i />
-        <i />
-        <span className="mock-path mono">revenue-overview / power-bi</span>
+        <span>Revenue overview</span>
+        <span className="mock-path">Sample data</span>
       </div>
 
       <div className="mock-body">
-        <div className="mock-rail" aria-hidden="true">
-          {RAIL.map((w, i) => (
-            <span key={w} className={i === 0 ? "on" : undefined} style={{ width: w }} />
-          ))}
-          <hr />
-          {RAIL_LOWER.map((w) => (
-            <span key={w} style={{ width: w }} />
-          ))}
-        </div>
-
         <div className="mock-main">
           <div className="kpis">
             {METRICS.map((m, i) => (
               <button
                 key={m.label}
+                aria-pressed={i === active}
                 type="button"
                 className={`kpi${i === active ? " is-active" : ""}`}
                 style={{ animationDelay: `${0.3 + i * 0.08}s` }}
@@ -81,13 +67,13 @@ export function HeroMock() {
 
           <div className="mock-charts">
             <div className="panel">
-              <div className="panel-title">{metric.title}</div>
+              <div className="panel-title" aria-live="polite">{metric.title}</div>
               <div className="bars">
                 {metric.bars.map((v, i) => (
                   <i
                     key={i}
                     style={{
-                      height: `${v}%`,
+                      scale: "1 " + v / 100,
                       opacity: (0.26 + 0.74 * Math.pow(v / max, 3)).toFixed(2),
                       animationDelay: `${0.5 + i * 0.08}s`,
                     }}
@@ -97,7 +83,7 @@ export function HeroMock() {
             </div>
 
             <div className="panel">
-              <div className="panel-title">Active users</div>
+              <div className="panel-title">{metric.label} trend</div>
               <svg viewBox="0 0 240 120" preserveAspectRatio="none" className="spark">
                 <polyline
                   ref={polyRef}

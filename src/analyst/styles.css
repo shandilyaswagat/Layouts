@@ -149,8 +149,9 @@
   transition: background 0.14s;
 }
 .analyst-page button:disabled {
-  opacity: 0.35;
-  cursor: default;
+  opacity: 0.62;
+  color: var(--quiet);
+  cursor: not-allowed;
 }
 .analyst-page button:hover {
   color: var(--text);
@@ -494,7 +495,6 @@
   color: var(--quiet);
 }
 .analyst-page .find input {
-  outline: none;
   width: 145px;
   color: var(--text);
 }
@@ -973,4 +973,25 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+}
+
+.analyst-page :is(.find, .generate, .askField):focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.analyst-page :is(.find, .generate, .askField) input:focus-visible {
+  outline-color: transparent;
+}
+.analyst-page :is(input, select, textarea, button, summary):focus-visible {
+  outline-offset: 2px;
+}
+.analyst-page :is(td, .tileFoot, .toolbar) {
+  font-variant-numeric: tabular-nums;
+}
+
+.analyst-page .btn:disabled {
+  background: var(--surface);
+  color: var(--quiet);
+  border-color: var(--border);
+  opacity: 1;
 }

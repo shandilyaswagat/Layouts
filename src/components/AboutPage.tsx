@@ -10,8 +10,7 @@ export function AboutPage({ navigate }: { navigate: (to: string) => void }) {
         </Link>
         <h1>About</h1>
         <p>
-          Layoutss is a free library of dashboard designs. It is made by Talvios, a
-          one-person project building practical tools for people doing unglamorous work.
+          Layoutss is a free dashboard library and spreadsheet explorer by Talvios.
         </p>
       </section>
 
@@ -25,10 +24,7 @@ export function AboutPage({ navigate }: { navigate: (to: string) => void }) {
             Nothing is technically broken. It just doesn't answer anything.
           </p>
           <p>
-            The decisions that make a dashboard useful are usually much simpler than
-            that. What belongs above the fold. What should be given less attention. Which
-            chart makes sense for a particular measure. How many colours are actually
-            necessary.
+            Which number should the reader see first? Which chart explains it? What could you leave out?
           </p>
           <p>These things are learnable, and they repeat.</p>
           <p>

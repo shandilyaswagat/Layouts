@@ -32,13 +32,13 @@ export function LayoutsPage({ onOpen, onCopy, navigate }: Props) {
         </Link>
         <h1>Layouts</h1>
         <p>
-          Every grid in the library, with spacing and tile sizes worked out. Open one to
-          preview it in any palette.
+          Choose a platform, then open a layout to try different palettes.
         </p>
-        <div className="filters">
+        <div className="filters" role="group" aria-label="Filter by platform">
           {FILTERS.map((f) => (
             <button
               key={f}
+              aria-pressed={f === filter}
               type="button"
               className={`filter${f === filter ? " is-active" : ""}`}
               onClick={() => setFilter(f)}
@@ -57,15 +57,14 @@ export function LayoutsPage({ onOpen, onCopy, navigate }: Props) {
             No layouts for {filter} yet. That adapter is still being drawn.
           </p>
         )}
-        <p className="page-note">More layouts are being drawn. New sets land every week.</p>
+        <p className="page-note" role="status">Showing {shown.length} of {LAYOUTS.length} layouts</p>
       </section>
 
       <section id="palettes" className="shell section">
         <div className="reveal">
           <h2>Palettes with hex codes</h2>
           <p className="section-desc" style={{ maxWidth: 560 }}>
-            Tested for charts: enough contrast between series, readable on light and dark
-            backgrounds. Click any swatch to copy its hex.
+            Select a colour to copy its hex code.
           </p>
         </div>
         <PaletteGrid palettes={PALETTES} onCopy={onCopy} />

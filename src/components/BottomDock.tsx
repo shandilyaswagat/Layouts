@@ -16,6 +16,7 @@ const ITEMS = [
 
 /** Mobile only. The header nav is hidden below 760px and this takes over. */
 export function BottomDock({ path, navigate }: Props) {
+  const current = path.startsWith("/layouts/") ? "/layouts" : path;
   const { dark, toggle } = useTheme();
 
   return (
@@ -26,8 +27,8 @@ export function BottomDock({ path, navigate }: Props) {
             key={label}
             type="button"
             aria-label={label}
-            aria-current={match && path === match ? "page" : undefined}
-            className={`dock-item${match && path === match ? " is-active" : ""}`}
+            aria-current={current === match ? "page" : undefined}
+            className={`dock-item${current === match ? " is-active" : ""}`}
             onClick={() => navigate(to)}
           >
             {Icon ? <Icon /> : <span>{label}</span>}

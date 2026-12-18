@@ -34,7 +34,7 @@ export function Header({ path, navigate, flash, onSignIn }: Props) {
 
         <nav className="header-nav">
           <Link to="/" navigate={navigate} current={path === "/"}>Home</Link>
-          <Link to="/layouts" navigate={navigate} current={path === "/layouts"}>Layouts</Link>
+          <Link to="/layouts" navigate={navigate} current={path === "/layouts" || path.startsWith("/layouts/")}>Layouts</Link>
           <Link to="/analyst" navigate={navigate} current={path === "/analyst"}>TheAnalyst</Link>
           <Link to="/ai-assist" navigate={navigate} current={path === "/ai-assist"}>AI assist</Link>
           <Link to="/about" navigate={navigate} current={path === "/about"}>About</Link>

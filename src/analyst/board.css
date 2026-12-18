@@ -44,16 +44,14 @@
   margin-top: 5px;
 }
 .analyst-page .generate {
-  margin-top: 19px;
+  margin-top: 14px;
   padding: 9px 11px 9px 15px;
-  background: var(--card);
   border-radius: 12px;
   border: 1px solid var(--border);
-  box-shadow: 0 2px 8px #00000006;
+  background: var(--surface);
 }
 .analyst-page .generate input {
   flex: 1;
-  outline: none;
   min-width: 100px;
 }
 .analyst-page .generate:focus-within {
@@ -64,7 +62,7 @@
   overflow: auto;
 }
 .analyst-page .toolbar {
-  margin: 19px 0 14px;
+  margin: 14px 0;
 }
 .analyst-page .studio [role="status"] {
   margin: 6px 0 13px;
@@ -174,15 +172,58 @@
     display: flex;
     flex-direction: column;
   }
+  .analyst-page .generate {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px;
+  }
+  .analyst-page .generate > svg {
+    display: none;
+  }
   .analyst-page .generate input {
-    min-width: 80%;
-    height: 35px;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    font-size: 16px;
+  }
+  .analyst-page .boardTools .btn,
+  .analyst-page .generate .btn {
+    justify-content: center;
+    flex: 1 1 auto;
+  }
+  .analyst-page .tileHead button,
+  .analyst-page .tileFoot button {
+    padding: 8px;
+  }
+  .analyst-page .recommendations summary {
+    padding-block: 8px;
   }
   .analyst-page .toolbar {
-    gap: 7px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
-  .analyst-page .toolbar select {
-    max-width: 130px;
+  .analyst-page .toolbar > svg {
+    display: none;
+  }
+  .analyst-page .toolbar > .btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .analyst-page .toolbar .reset {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .analyst-page .toolbar span {
+    grid-column: 1 / -1;
+  }
+  .analyst-page .toolbar select:first-of-type:nth-last-of-type(3) {
+    grid-column: 1 / -1;
+  }
+  .analyst-page .tileHead h2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .analyst-page .boardName {
     min-width: 80%;
@@ -191,7 +232,9 @@
     height: 185px;
   }
   .analyst-page .personal .studio .toolbar select {
-    max-width: 138px;
+    max-width: none;
+    min-width: 0;
+    width: 100%;
   }
   .analyst-page .tileEdit {
     max-height: 90dvh;

@@ -151,7 +151,6 @@
 .analyst-page .askField input {
   flex: 1;
   min-width: 0;
-  outline: none;
 }
 .analyst-page .askField button {
   border-radius: 9px;
