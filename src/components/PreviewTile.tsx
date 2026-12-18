@@ -228,7 +228,7 @@ function render({ tile, tint, palette, dark, slice, index, onSlice, track }: Ctx
             >
               {value}
             </span>
-            <svg className="pt-sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+            <svg role="img" aria-label={tile.label + " trend, " + series.join(", ")} className="pt-sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
               <polyline
                 points={sparkPath(series)}
                 fill="none"
@@ -377,7 +377,7 @@ function render({ tile, tint, palette, dark, slice, index, onSlice, track }: Ctx
                 />
               ))}
             </div>
-            <svg className="pt-overlay" viewBox="0 0 100 40" preserveAspectRatio="none">
+            <svg role="img" aria-label={(legend[1] ?? "Rate") + " trend, " + line.join(", ")} className="pt-overlay" viewBox="0 0 100 40" preserveAspectRatio="none">
               <polyline
                 points={path(line, lineMax)}
                 fill="none"
@@ -571,7 +571,7 @@ function render({ tile, tint, palette, dark, slice, index, onSlice, track }: Ctx
         <>
           <Label text={tile.label} />
           <div className="pt-map">
-            <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="pt-map-shape">
+            <svg aria-hidden="true" viewBox="0 0 100 60" preserveAspectRatio="none" className="pt-map-shape">
               <path
                 d="M4 22 L16 12 L34 15 L44 8 L62 11 L78 6 L94 16 L96 34 L84 50 L64 54 L46 48 L28 52 L10 44 Z"
                 fill="var(--line)"
@@ -834,7 +834,17 @@ function Plot({
   const max = Math.max(...series.flat(), 1);
   return (
     <div className="pt-linewrap">
-      <svg className="pt-line" viewBox="0 0 100 40" preserveAspectRatio="none">
+      <svg
+        role="img"
+        aria-label={series.map((values, i) => {
+          const label = legend?.[i] ?? "Series " + (i + 1);
+          const points = values.map((v, j) => [heads?.[j], v, unit].filter(x => x !== undefined).join(" "));
+          return [label, ...points].join(", ");
+        }).join(". ")}
+        className="pt-line"
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+      >
         {filled ? (
           <polygon points={`0,40 ${path(series[0], max)} 100,40`} fill={colors[0]} opacity="0.22" />
         ) : null}

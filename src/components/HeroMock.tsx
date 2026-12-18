@@ -84,7 +84,7 @@ export function HeroMock() {
 
             <div className="panel">
               <div className="panel-title">{metric.label} trend</div>
-              <svg viewBox="0 0 240 120" preserveAspectRatio="none" className="spark">
+              <svg role="img" aria-label={metric.label + " sample trend"} viewBox="0 0 240 120" preserveAspectRatio="none" className="spark">
                 <polyline
                   ref={polyRef}
                   points={METRICS[0].line.map((v, j) => `${j * 40},${v}`).join(" ")}
